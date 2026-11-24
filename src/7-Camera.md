@@ -9,11 +9,12 @@
 <img src="./image/chapter7/1.png"/>
 
 假设我们的相机，在世界坐标系中的姿态(以方向余弦阵表示)和坐标表示为：$R$和$P$。根据我们前面的知识，对于空间中的一个在世界坐标系下的点$(X,Y,Z)$，在相机坐标系中的坐标为$(X_{camera},Y_{camera},Z_{camera})$，那么我们有：
+
 $$
-\begin{bmatrix} X_{camera} \\Y_{camera}  \\ Z_{camera}   \\ 1 \end{bmatrix} = 
-\left[ \begin{array}{c:c} 
+\begin{bmatrix} X_{camera} \\Y_{camera}  \\ Z_{camera}   \\ 1 \end{bmatrix} =
+\left[ \begin{array}{c:c}
 \mathbf{R}^T_{3 \times 3} & \mathbf{t}_{3 \times 1} \\ \hdashline
-\mathbf{0}_{1 \times 3} & 1 
+\mathbf{0}_{1 \times 3} & 1
 \end{array} \right] \\
 \begin{bmatrix} X \\ Y  \\ Z   \\ 1 \end{bmatrix}
 $$
@@ -29,6 +30,7 @@ $$
 假设相机光心位于坐标原点，光轴与 $Z_{camera}$ 轴重合。一个位于相机前方距离为 $Z_{camera}$ 的点 $(X_{camera}, Y_{camera}, Z_{camera})$，经过焦距为 $f$ 的透镜，在成像平面上形成点 $(x, y, -f)$。
 
 根据几何相似关系，我们将成像平面放在光心前方（焦距 $f$ 处），此时推导出的投影关系为：
+
 $$
 \frac{x}{f} = \frac{X_{camera}}{-Z_{camera}} \implies x = -f \frac{X_{camera}}{Z_{camera}}
 $$
@@ -38,10 +40,13 @@ $$
 $$
 
 这里的负号揭示了**针孔相机的特性之一：倒立成像**。根据几何光学的相似三角形，物体在成像平面上的投影相对于原物体是上下左右颠倒的。为了在数值处理上更符合直觉，我们通常会对投影结果再取一次负号（或者将成像平面定义在光心前方），从而将模型修正为正立的投影：
+
 $$
 x = f \frac{X_{camera}}{Z_{camera}}, \quad y = f \frac{Y_{camera}}{Z_{camera}}
 $$
+
 观察上面的式子，由于右侧存在除以 $Z_c$ 的操作，这在齐次坐标的线性矩阵乘法中是无法直接表示的。为了将其转化为矩阵运算，我们**将方程两侧同时乘以 $Z_c$**：
+
 $$
 Z_c \cdot x = f \cdot X_c
 $$
@@ -55,23 +60,26 @@ Z_c \cdot 1 = 1 \cdot Z_c
 $$
 
 现在，我们将这三个线性方程组合起来，就可以构建成一个矩阵乘法运算：
+
 $$
 Z_{camera} \begin{bmatrix} x \\ y \\ 1 \end{bmatrix} = \begin{bmatrix} f & 0 & 0  \\ 0 & f & 0  \\ 0 & 0 & 1  \end{bmatrix} \begin{bmatrix} X_{camera} \\ Y_{camera} \\ Z_{camera} \end{bmatrix}
 $$
+
 最后，我们将最开始的世界坐标系到相机坐标系的变换关系带入其中，并添加一个维度，可以得到世界坐标到成像平面的直接变换：
 
 $$
-Z_{camera} 
-\begin{bmatrix} x \\ y \\ 1 \end{bmatrix} = 
+Z_{camera}
+\begin{bmatrix} x \\ y \\ 1 \end{bmatrix} =
 \underbrace{
 \begin{bmatrix} f & 0 & 0 & 0 \\ 0 & f & 0 & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix}}_{\mathbf{K}}
 \underbrace{
-\left[ \begin{array}{c:c} 
+\left[ \begin{array}{c:c}
 \mathbf{R}^T_{3 \times 3} & \mathbf{t}_{3 \times 1} \\ \hdashline
-\mathbf{0}_{1 \times 3} & 1 
-\end{array} \right]}_{\mathbf{T}} 
+\mathbf{0}_{1 \times 3} & 1
+\end{array} \right]}_{\mathbf{T}}
 \begin{bmatrix} X \\ Y \\ Z \\ 1 \end{bmatrix}
 $$
+
 上述公式完整描述了 3D 世界点到 2D 成像平面的投影过程，其中包含两个核心矩阵和一个深度因子：
 
 - **$\mathbf{K}$（内参矩阵）**：
@@ -85,7 +93,6 @@ $$
 - **$Z_{camera}$（深度/归一化因子）**：
 
   这是公式中最特殊的部分。观察矩阵乘法的结果，你会发现左侧是一个三维向量，其中最后一个分量正好是 $Z_{camera}$。在齐次坐标体系中，**该分量代表了点在相机坐标系下的垂直深度**。
-
 
   这也是为什么我们需要在矩阵运算后执行**“透视除法”**：因为矩阵运算的结果左侧不是直接的 $(x, y, 1)^T$，而是 $(Z_c \cdot x, Z_c \cdot y, Z_c)^T$。要得到最终的成像坐标 $(x, y)$，我们必须将前两个分量除以第三个分量 $Z_{camera}$。
 
@@ -108,6 +115,7 @@ $$
 **实际上在大多数的计算机视觉领域中，由于一开始采用的y并不是竖直朝上，而是竖直朝下的右手坐标系，因此不存在这个翻转y轴的问题。**
 
 这里我们也以不需要翻转y轴的情况为例。设像素坐标为 $(u, v)$，则uv坐标系与成像平面坐标系的坐标关系为：
+
 $$
 u = \alpha \cdot x + c_x
 $$
@@ -117,14 +125,16 @@ v = \beta \cdot y + c_y
 $$
 
 其中 $\alpha$ 和 $\beta$ 是将物理长度转换为像素单位的尺度因子(包含焦距 $f$ 的影响)。为了简化，常将 $f_x = \alpha f$ 和 $f_y = \beta f$ 合并入内参矩阵。最后得到我们的完整的内参矩阵K与投影公式。
+
 $$
 Z_{camera} \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = \begin{bmatrix} f_x & 0 & c_x & 0 \\ 0 & f_y & c_y & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix} \begin{bmatrix} X_{camera} \\ Y_{camera} \\ Z_{camera} \\ 1 \end{bmatrix}
 $$
+
 通常情况下，在计算机视觉中，我们才需要通过标定精确测出内参矩阵 $\mathbf{K}$ 以描述真实的物理相机。而在图形学引擎中，我们往往直接通过投影矩阵来定义视锥体。这是因为，**图形学引擎隐含地将像主点 $(c_x, c_y)$ 预设为图像中心**，并将坐标范围通过 NDC（归一化设备坐标）统一映射到了 **$[-1, 1]$ 之间**，从而避免了手动处理像素坐标 $u, v$ 。
 
-## 7.2  Camera2d
+## 7.2 Camera2d
 
-讲解完了枯燥的数学知识，现在来看看Bevy中的相机是如何工作的吧。在Bevy中，有2d和3d两种基本相机类型。他们的具体代码在bevy_camera这个crate中。这个crate以一个`Plugin`的形式注册了相机相关的插件。
+讲解完了枯燥的数学知识，现在来看看Bevy中的相机是如何工作的吧。在Bevy中，有2d和3d两种基本相机类型。他们的具体代码在`bevy_camera`这个crate中。这个crate以一个`Plugin`的形式注册了相机相关的插件。
 
 ```rust
 #[derive(Default)]
@@ -141,7 +151,7 @@ impl Plugin for CameraPlugin {
 }
 ```
 
-先让我们来看看bevy中的2d相机是如何工作的吧。找到该crate中的Camera2d定义，可以发现如下定义：
+先让我们来看看Bevy中的2d相机是如何工作的吧。找到该crate中的`Camera2d`定义，可以发现如下定义：
 
 ```rust
 /// A 2D camera component. Enables the 2D render graph for a [`Camera`].
@@ -150,24 +160,24 @@ impl Plugin for CameraPlugin {
 #[require(
     Camera,
     Projection::Orthographic(OrthographicProjection::default_2d()),
-    Frustum = OrthographicProjection::default_2d().compute_frustum(&GlobalTransform::from(Transform::default())),
+    FRustum = OrthographicProjection::default_2d().compute_fRustum(&GlobalTransform::from(Transform::default())),
 )]
 pub struct Camera2d;
 ```
 
 看起来`Camera2d`只是一个空壳子而已，该组件的全部功能都由`require`中的`component`来实现。(还记得第2章中的`require`吗？)
 
-观察这些`component`，可以发现其总共由三个部分组成：`Camera`(相机)、`Projection`(投影方式)、`Frustum`(视锥)。这些组成了一个2d相机的基本要素。
+观察这些`component`，可以发现其总共由三个部分组成：`Camera`(相机)、`Projection`(投影方式)、`FRustum`(视锥)。这些组成了一个2d相机的基本要素。
 
 ### 7.2.1 Camera
 
-Camera组件是一个相机的基本组成部分之一，该component的定义如下：
+`Camera`组件是一个相机的基本组成部分之一，该`component`的定义如下：
 
 ```rust
 #[derive(Component, Debug, Reflect, Clone)]
 #[reflect(Component, Default, Debug, Clone)]
 #[require(
-    Frustum,
+    FRustum,
     CameraMainTextureUsages,
     VisibleEntities,
     Transform,
@@ -220,37 +230,41 @@ pub enum RenderTarget {
 等等！为什么`ComputedCameraValues`是4x4的矩阵？而我们前面推导出来的K，是一个3x3或者3x4的矩阵呢？
 
 回顾我们之前的投影公式，我们直接一步到位把一个世界坐标系里的坐标转换成了归一化设备坐标系里了。这很方便也很直白，但是在真正的GPU运算上稍微有点不一样。
+
 $$
-Z_{camera} 
-\begin{bmatrix} x \\ y \\ 1 \end{bmatrix} = 
+Z_{camera}
+\begin{bmatrix} x \\ y \\ 1 \end{bmatrix} =
 \underbrace{
 \begin{bmatrix} f & 0 & 0 & 0 \\ 0 & f & 0 & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix}}_{\mathbf{K}}
 \underbrace{
-\left[ \begin{array}{c:c} 
+\left[ \begin{array}{c:c}
 \mathbf{R}^T_{3 \times 3} & \mathbf{t}_{3 \times 1} \\ \hdashline
-\mathbf{0}_{1 \times 3} & 1 
-\end{array} \right]}_{\mathbf{T}} 
+\mathbf{0}_{1 \times 3} & 1
+\end{array} \right]}_{\mathbf{T}}
 \begin{bmatrix} X \\ Y \\ Z \\ 1 \end{bmatrix}
 $$
+
 不一样在哪儿呢？由于GPU被设计用来只能进行4x4矩阵的运算（因为T是4x4的，K如果也是4x4的就能省事很多），而且我们需要一种更方便方式保留Z轴的信息来进行深度测试（否则出现遮挡的时候我们将不能知道到底应该怎么画）。因此我们需要对这个公式进行一些改造。我们的新的投影不再是丢弃$Z$轴，而是将一个不规则的梯形视锥体挤压成一个标准单位立方体。
 
 在 GPU 中，我们不再使用 $\mathbf{K}$，而是使用 投影矩阵，记作 $\mathbf{M}_{proj}$。它的形式通常如下：
+
 $$
 \mathbf{M}_{proj} =  \begin{bmatrix}  \frac{f}{aspect} & 0 & 0 & 0 \\ 0 & f & 0 & 0 \\ 0 & 0 & A & B \\ 0 & 0 & -1 & 0  \end{bmatrix}
 $$
+
 因此我们的新公式可以写成：
+
 $$
-V_{clip} = \begin{bmatrix} X_{clip} \\ Y_{clip} \\ Z_{clip} \\ w \end{bmatrix} = 
+V_{clip} = \begin{bmatrix} X_{clip} \\ Y_{clip} \\ Z_{clip} \\ w \end{bmatrix} =
 \underbrace{
  \begin{bmatrix}  \frac{f}{aspect} & 0 & 0 & 0 \\ 0 & f & 0 & 0 \\ 0 & 0 & A & B \\ 0 & 0 & -1 & 0  \end{bmatrix}}_{\mathbf{M}_{proj}}
 \underbrace{
-\left[ \begin{array}{c:c} 
+\left[ \begin{array}{c:c}
 \mathbf{R}^T_{3 \times 3} & \mathbf{t}_{3 \times 1} \\ \hdashline
-\mathbf{0}_{1 \times 3} & 1 
-\end{array} \right]}_{\mathbf{T}} 
+\mathbf{0}_{1 \times 3} & 1
+\end{array} \right]}_{\mathbf{T}}
 \begin{bmatrix} X \\ Y \\ Z \\ 1 \end{bmatrix}
 $$
-
 
 这里有几个极其关键的数学技巧：
 
@@ -269,13 +283,17 @@ $$
 在图形学中，为了节省计算资源，我们需要一个视锥体。这个由 $near$（近平面）和 $far$（远平面）定义的梯形空间，必须通过 $A$ 和 $B$ 映射到这个范围。只有当坐标在这个由近平面+远平面+长宽比组成的是视椎内，才会被相机渲染并显示。
 
 一般情况下，深度的范围是 $[0, 1]$。这两个常数的推导结果通常如下。当点在近平面时（$Z_c = -near$），计算出的 $Z_{clip} / w$ 恰好为 $0$；当点在远平面时，结果为 $1$。
+
 $$
 A = \frac{far}{near - far}, \quad B = \frac{far \cdot near}{near - far}
 $$
+
 在进行完这一步后，**硬件电路**将会自动执行剩下的归一化过程。利用我们保留的$w$，我们可以将整个坐标都映射到一个立方体空间里。这一步往往被称为**透视除法**。此时，所有的坐标都被塞进了一个坐标范围在 $[-1, 1]$（$x$ 和 $y$）以及 $[0, 1]$（$z$）的立方体中。这个立方体空间就是 **NDC（归一化设备坐标系）**。
+
 $$
 \begin{bmatrix} x_{ndc} \\ y_{ndc} \\ z_{ndc} \end{bmatrix} = \begin{bmatrix} X_{clip} / w \\ Y_{clip} / w \\ Z_{clip} / w \end{bmatrix}
 $$
+
 有了 $z_{ndc}$，GPU 可以在不进行任何颜色计算前，先对比当前像素的深度。如果新来的像素比缓存里的更远，直接丢弃就能避免大量的无效计算。
 
 ### 7.2.2 Projection
@@ -324,13 +342,14 @@ pub struct OrthographicProjection {
 在`Camera2d`中，默认的值为`Projection::Orthographic(OrthographicProjection::default_2d())`，因此对于2d相机，Bevy采用的是正交投影的形式。
 
 从数学本质上而言，正交投影只是透视投影的一种特殊形式而已。假设你的正交相机视口宽度为 $w$，高度为 $h$，近平面为 $n$，远平面为 $f$（在 Bevy 中这些由 `scale` 和 `scaling_mode` 算出），其矩阵形式如下：
+
 $$
 \mathbf{M}_{ortho} = \begin{bmatrix}  \frac{2}{w} & 0 & 0 & 0 \\  0 & \frac{2}{h} & 0 & 0 \\  0 & 0 & \frac{1}{n-f} & \frac{n}{n-f} \\  \mathbf{0} & \mathbf{0} & \mathbf{0} & \mathbf{1}  \end{bmatrix}
 $$
 
-### 7.2.3 Frustum
+### 7.2.3 FRustum
 
-`Frustum`是一个非常特殊的组件，这个组件需要配合`Aabb`组件一起使用来完成**视锥剔除**功能。当将该组件与`Camera`组件一同使用时，Bevy会计算每个具有`Aabb`组件的实体与`Frustum`的交叉关系，所有未包含在视锥内的物体都将被剔除不会参加渲染。因此，**最简单的渲染优化方案就是为你的实体添加一个`Aabb`组件。**
+`FRustum`是一个非常特殊的组件，这个组件需要配合`Aabb`组件一起使用来完成**视锥剔除**功能。当将该组件与`Camera`组件一同使用时，Bevy会计算每个具有`Aabb`组件的实体与`FRustum`的交叉关系，所有未包含在视锥内的物体都将被剔除不会参加渲染。因此，**最简单的渲染优化方案就是为你的实体添加一个`Aabb`组件。**
 
 `Aabb`的定义如下，可见该组件非常的简单，只有一个中心坐标与三个轴半长。二者共同组成了一个立方体。
 
@@ -464,7 +483,7 @@ pub struct TextureUsages: u32 {
     }
 ```
 
-这里的`RENDER_ATTACHMENT`正是这里的关键，告诉bevy_render，这个相机需要创建3d深度纹理，并且赋予写入权限。
+这里的`RENDER_ATTACHMENT`正是这里的关键，告诉`bevy_render`，这个相机需要创建3d深度纹理，并且赋予写入权限。
 
 ### RenderLayers
 
@@ -474,7 +493,7 @@ pub struct TextureUsages: u32 {
 
 默认情况下，所有没有显式指定图层的物体和相机，都属于 `Layer 0`。所以如果你不配置它，大家都在默认图层，互相都能看见。
 
-### Frustum去哪儿了？
+### FRustum去哪儿了？
 
 如果你足够细心，你会发现，`camera3d`的`require`里好像少了点东西，让我们重新对比看看。
 
@@ -482,7 +501,7 @@ pub struct TextureUsages: u32 {
 #[require(
     Camera,
     Projection::Orthographic(OrthographicProjection::default_2d()),
-    Frustum = OrthographicProjection::default_2d().compute_frustum(&GlobalTransform::from(Transform::default())),
+    FRustum = OrthographicProjection::default_2d().compute_fRustum(&GlobalTransform::from(Transform::default())),
 )]
 pub struct Camera2d;
 
@@ -492,11 +511,11 @@ pub struct Camera3d {
 }
 ```
 
-为什么`Camera3d`没有`Frustum`参数？他去哪里了？是3d相机不需要视锥剔除吗？当然不是。这是因为`Camera`已经包含了`Frustum`了。
+为什么`Camera3d`没有`FRustum`参数？他去哪里了？是3d相机不需要视锥剔除吗？当然不是。这是因为`Camera`已经包含了`FRustum`了。
 
 ```rust
 #[require(
-    Frustum,
+    FRustum,
     CameraMainTextureUsages,
     VisibleEntities,
     Transform,
@@ -508,7 +527,7 @@ pub struct Camera {
 }
 ```
 
-还记得我们在之前讲的`require`是如何处理组件冲突的吗？`require`会按照**深度遍历**的方式，以第一个找到的该类型的组件为准，所以其实`Camera3d`早就通过`Camera`创建了默认的`Frustum`。
+还记得我们在之前讲的`require`是如何处理组件冲突的吗？`require`会按照**深度遍历**的方式，以第一个找到的该类型的组件为准，所以其实`Camera3d`早就通过`Camera`创建了默认的`FRustum`。
 
 ## 7.4 Hdr
 
@@ -573,7 +592,7 @@ fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
     	// 使用Bevy提供的默认的操控方式
-        .add_plugins(PanCameraPlugin) 
+        .add_plugins(PanCameraPlugin)
         .add_systems(Startup, (setup, spawn_text).chain())
         .run();
 }
@@ -623,7 +642,7 @@ fn run_pancamera_controller(
     mut query: Query<(&mut Transform, &mut PanCamera), With<Camera>>,
 ) {
     // 一些无关代码...
-    
+
     // 控制移动
     let mut movement = Vec2::ZERO;
     if let Some(key) = controller.key_left {
@@ -670,7 +689,7 @@ fn run_pancamera_controller(
 }
 ```
 
-### 7.5.2  FreeCamera
+### 7.5.2 FreeCamera
 
 `FreeCamera`是一个允许用户在场景中自由移动的3d相机控制器。它实现的是一个3d自由视角相机，类似于《我的世界》的创造模式或者场景编辑器，按 `W` `S` `A` `D` 前后左右飞，按键盘或鼠标控制视线，镜头可以在 3d 空间里任意穿梭。
 

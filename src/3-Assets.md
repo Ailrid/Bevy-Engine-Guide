@@ -4,9 +4,9 @@
 
 资产是需要加载到游戏中的资源，通常来自于各种硬盘里的文件，例如图像、模型、材质、字体、音频等等等等。由于这些资源的加载往往需要耗费大量时间，因此Bevy里这些资产的加载往往都是以异步的形式以避免阻塞游戏循环。在Bevy中，我们可以使用`AssetServer`从硬盘里加载资产，使用`Assets<T>`来存储已经加载的各类资产。
 
-与资产相关的内容主要在bevy_asset这个crate中，要使用这些内容，**必须在App上调用其中的[AssetPlugin](https://docs.rs/bevy_asset/0.17.3/bevy_asset/struct.AssetPlugin.html)这个插件才能访问`AssetServer`、`Assets`等类型，这个插件还提供了一些额外的设置，例如指定模式和路径等，该插件已经在DefaultPlugin内，不需要我们再手动安装。**
+与资产相关的内容主要在`bevy_asset`这个crate中，要使用这些内容，**必须在App上调用其中的[AssetPlugin](https://docs.rs/bevy_asset/0.17.3/bevy_asset/struct.AssetPlugin.html)这个插件才能访问`AssetServer`、`Assets`等类型，这个插件还提供了一些额外的设置，例如指定模式和路径等，该插件已经在DefaultPlugin内，不需要我们再手动安装。**
 
-与Asset相关的类型和结构很多，不过大多数时候我们都不需要和他们打交道，如果仅仅是使用，我们只需要和`AssetServer`还有`Assets<T>`接触就足够了。
+与`Asset`相关的类型和结构很多，不过大多数时候我们都不需要和他们打交道，如果仅仅是使用，我们只需要和`AssetServer`还有`Assets<T>`接触就足够了。
 
 ### 3.1.1 AssetServer
 
@@ -43,7 +43,7 @@ fn on_asset_event(
 }
 ```
 
-### 3.1.2  Assets
+### 3.1.2 Assets
 
 **`Assets<T>`** 是一个键值对集合，存储了特定类型 `T` 的所有**实际资产数据**。当`AssetServer`**成功加载资源后**，将会将真正的数据保存在对应的**`Assets<T>`** 中，如果需要获得真正的数据，则需要使用相关的句柄和对应类型的`Assets`
 
@@ -118,7 +118,7 @@ impl AssetLoader for LasLoader {
       let mut bin_data = Vec::new();
       reader.read_to_end(&mut bin_data).await?;
       //在这里编写真正加载数据的逻辑
-      //let points = ..... 
+      //let points = .....
       //然后返回一个资产
       Ok(PointCloud { points })
   }
@@ -204,7 +204,7 @@ impl AssetLoader for LasLoader {
       let mut bin_data = Vec::new();
       reader.read_to_end(&mut bin_data).await?;
       //在这里编写真正加载数据的逻辑
-      //let points = ..... 
+      //let points = .....
       //然后返回一个资产
       Ok(PointCloud { points })
   }
@@ -264,7 +264,7 @@ let shader = asset_server.load::<Shader>("embedded://bevy_rock/render/rock.wgsl"
 
 ### 3.3.2 web资产
 
-另一类比较特殊的资产就是从web上加载的资产，在网络上加载一些内如，我们需要一点额外的支持：引入`WebAssetPlugin`插件并开启http特征。
+另一类比较特殊的资产就是从web上加载的资产，在网络上加载一些内如，我们需要一点额外的支持：引入`WebAssetPlugin`插件并开启`http`特征。
 
 ```rust
 use bevy::{asset::io::web::WebAssetPlugin, prelude::*};
@@ -292,7 +292,7 @@ fn setup(mut commands: Commands, asset_server: Res<AssetServer>) {
 
 ## 3.4 资产事件
 
-资产会在加载的过程中发出一系列Message，如果你需要对这些事件做出一些响应，在bevy中这些事件是一个AssetEvent的枚举类型，可以看到当资产被添加、更改、移除、加载完成时都会发出一些事件，并且在其中保存了对应的资产的ID。
+资产会在加载的过程中发出一系列`Message`，如果你需要对这些事件做出一些响应，在Bevy中这些事件是一个`AssetEvent`的枚举类型，可以看到当资产被添加、更改、移除、加载完成时都会发出一些事件，并且在其中保存了对应的资产的ID。
 
 ```rust
 pub enum AssetEvent<A: Asset> {

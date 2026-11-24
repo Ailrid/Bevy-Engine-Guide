@@ -25,7 +25,7 @@ fn setup(
 }
 ```
 
-在这里，我们将用上我们在第2章中介绍的条件运行(参见2.3.2 run_if)。我们希望在资源加载完成并且配置完成之前，不要运行我们的动画系统。（或者，我们也可以采用`state`的方法来切换系统的运行，你能想到怎么做吗？）
+在这里，我们将用上我们在第2章中介绍的条件运行(参见2.3.2 `run_if`)。我们希望在资源加载完成并且配置完成之前，不要运行我们的动画系统。（或者，我们也可以采用`state`的方法来切换系统的运行，你能想到怎么做吗？）
 
 ```rust
 // 存储动画相关的资源
@@ -295,7 +295,7 @@ fn keyboard_control(
 
 这个问题值得我们好好再聊一聊。举个例子，假如Mesh是手掌表面，而Node是手掌骨骼，在没有蒙皮的情况下，他们的坐标是相对于世界原点或者自己的父节点的。现在假如手掌骨骼相对手腕骨骼旋转了90度，这个旋转矩阵，是在骨骼自己的坐标系下旋转的，如果直接将其应用到手掌表面，那么骨骼会直接从手掌里甩出去了。
 
-因此，我们在做这个变换之前，需要先把Mesh顶点的坐标系和Node的坐标系对齐，这是一个4*4的变换矩阵（如果对应了四根骨头，那么就有4个变换矩阵）。这个矩阵就就叫做 `inverseBindMatrices`。
+因此，我们在做这个变换之前，需要先把Mesh顶点的坐标系和Node的坐标系对齐，这是一个4\*4的变换矩阵（如果对应了四根骨头，那么就有4个变换矩阵）。这个矩阵就就叫做 `inverseBindMatrices`。
 
 ---
 
@@ -314,6 +314,7 @@ Skin 就要负责提供这些信息。他看起来可能是这样的。`joints`�
 - **WEIGHTS_0**: [0.7, 0.3, 0, 0] （小臂占 70% 权重，手腕占 30% 权重）
 
 在这种情况下，这个变换就可以表示为。
+
 $$
 \begin{aligned} \text{顶点最终位置} &= \mathbf{0.7} \times \left( \text{1号骨骼当前动画矩阵} \times \mathbf{\text{1号骨骼逆绑定矩阵}} \times \text{顶点初始位置} \right) \\ &+ \mathbf{0.3} \times \left( \text{2号骨骼当前动画矩阵} \times \mathbf{\text{2号骨骼逆绑定矩阵}} \times \text{顶点初始位置} \right) \end{aligned}
 $$
@@ -346,7 +347,7 @@ pub enum AnimationNodeType {
 ```tex
                  [ 最终输出到骨骼 (Final Output) ]
                                │
-                       [ Add 叠加节点 ] 
+                       [ Add 叠加节点 ]
                          /          \
                         /            \  (加性叠加右手动作)
            [ Blend 混合节点 ]        [ Clip: 挥剑攻击 (Attack) ]
@@ -394,7 +395,7 @@ fn setup_animation_graph(
 
         // 在 AnimationPlayer 上开始播放该动画图
         player.play(node_add).repeat();
-        
+
         commands.entity(entity).insert(CharacterAnimation {
             graph_handle,
             node_walk,
@@ -442,7 +443,7 @@ fn sync_weights(mut query: Query<(&mut AnimationPlayer, &ExampleAnimationWeights
 
 ```
 
-`ActiveAnimation` 是 bevy 用来实时追踪和控制单个正在运行（或暂停）的动画实例的底层状态。里面存储了非常多有用的信息，并且暴露了很多有用的调整方法。读者可以查看[文档](https://docs.rs/bevy/latest/bevy/animation/struct.ActiveAnimation.html)。
+`ActiveAnimation` 是 Bevy 用来实时追踪和控制单个正在运行（或暂停）的动画实例的底层状态。里面存储了非常多有用的信息，并且暴露了很多有用的调整方法。读者可以查看[文档](https://docs.rs/bevy/latest/bevy/animation/struct.ActiveAnimation.html)。
 
 ```rust
 pub struct ActiveAnimation {
@@ -465,4 +466,3 @@ pub struct ActiveAnimation {
     paused: bool,
 }
 ```
-

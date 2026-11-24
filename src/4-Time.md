@@ -2,7 +2,7 @@
 
 ## 4.1 Timer
 
-一个`Timer`是一个bevy_time子crate中的类型，代表了bevy中的定时器，通过该类型，我们可以实现计时功能，其主要的两个构造方式如下：
+一个`Timer`是一个`bevy_time`子crate中的类型，代表了Bevy中的定时器，通过该类型，我们可以实现计时功能，其主要的两个构造方式如下：
 
 ```rust
 pub fn new (duration: Duration , mode: TimerMode ) -> Self
@@ -17,8 +17,8 @@ pub enum TimerMode {
 
 `Timer`并不关心时间的起点，而更关心时间差，其`TimerMode`指定了`Timer`的模式，这个模式的含义如下：
 
-- Once：在经过`Duration`时间后，计时器将停止跟踪并保持在完成状态，直到重置为止。
-- Repeating：在经过`Duration`时间后，计时器不会保持状态，而是可以继续计时，再经过`Duration`时间后还会触发，并且仍然可以在任何给定点重置。
+- `Once`：在经过`Duration`时间后，计时器将停止跟踪并保持在完成状态，直到重置为止。
+- `Repeating`：在经过`Duration`时间后，计时器不会保持状态，而是可以继续计时，再经过`Duration`时间后还会触发，并且仍然可以在任何给定点重置。
 
 `Timer`的用法非常简单，读者可以查看[文档](https://docs.rs/bevy_time/0.17.3/bevy_time/struct.Timer.html#method.from_seconds)，这里只介绍以下几个方法。
 
@@ -57,7 +57,7 @@ timer.tick(Duration::from_secs_f32(0.5));
 assert_eq!(timer.is_finished(), true);
 ```
 
-## 4.2  Time
+## 4.2 Time
 
 Bevy中内置了一些时间信息，其定义如下，这些`Time`**以全局资源的形式存在**，通过这些我们可以获得Bevy的时间信息，从而指定时间相关的任务，例如定时运行某些系统等。
 
@@ -79,12 +79,12 @@ pub struct Time<T: Default = ()> {
 
 Bevy中存在四种`Time`，这些时钟是我们在调用`DefaultPlugins`时内部的 [`TimePlugin`](https://docs.rs/bevy_time/0.17.3/bevy_time/struct.TimePlugin.html)为我们插入的，并且还为我们创建好了更新这些信息的，他们分别是：
 
-- Time<Real>：记录实际经过的时间
-- Time<Virtual>：记录虚拟游戏时间，该时间可以暂停或调整
-- Time<Fixed>：根据虚拟时间跟踪固定时间步长
-- Time：一个通用时钟，对应于系统的“当前”或“默认”时间
+- `Time<Real>：`记录实际经过的时间
+- `Time<Virtual>：`记录虚拟游戏时间，该时间可以暂停或调整
+- `Time<Fixed>：`根据虚拟时间跟踪固定时间步长
+- `Time：`一个通用时钟，对应于系统的“当前”或“默认”时间
 
-​	Bevy是如何做到这些的？简而言之，`TimePlugin`插件在`First`调度中（还记得`First`吗？那是游戏循环的第一个阶段）更新了`Time<Real>`（使用渲染app传递的时间或者直接调用`Instant::now()`），然后使用了这个时间来更新了`Time`和`Time<Virtual>`。
+ Bevy是如何做到这些的？简而言之，`TimePlugin`插件在`First`调度中（还记得`First`吗？那是游戏循环的第一个阶段）更新了`Time<Real>`（使用渲染app传递的时间或者直接调用`Instant::now()`），然后使用了这个时间来更新了`Time`和`Time<Virtual>`。
 
 bevy_time的源码里是这么写的，利用`Time<Real>`两次更新的时间差来更新`Time<Virtual>`，然后直接拷贝了一份给`Time`。这说明其实`Time`和`Time<Virtual>`里的时间其实是一样的（除非在`FixedMain`调度里）。
 
@@ -96,7 +96,7 @@ pub fn update_virtual_time(current: &mut Time, virt: &mut Time<Virtual>, real: &
 }
 ```
 
-在`FixedMain`调度里，Bevy会更改Time，这是通过调用下面这个特殊的系统来实现的。这个系统利用`Time<Virtual>`更新了`Time<Fixed>`，然后在`FixedMain`阶段里直接修改了`Time`的时间与`Time<Fixed>`相同，来让我们在运行`FixedMain`中的系统时，调用`Time`看到的时间是`Time<Fixed>`。最后，当离开这个调度后，我们又将其更正为`Time<Virtual>`，一切就这样恢复原样，剩下的系统看到的`Time`不会发生任何改变。
+在`FixedMain`调度里，Bevy会更改`Time`，这是通过调用下面这个特殊的系统来实现的。这个系统利用`Time<Virtual>`更新了`Time<Fixed>`，然后在`FixedMain`阶段里直接修改了`Time`的时间与`Time<Fixed>`相同，来让我们在运行`FixedMain`中的系统时，调用`Time`看到的时间是`Time<Fixed>`。最后，当离开这个调度后，我们又将其更正为`Time<Virtual>`，一切就这样恢复原样，剩下的系统看到的`Time`不会发生任何改变。
 
 ```rust
 pub fn run_fixed_main_schedule(world: &mut World) {
@@ -127,7 +127,7 @@ pub fn run_fixed_main_schedule(world: &mut World) {
 
 ### 4.3.1 定时执行系统
 
-很多时候，我们想要创建一个定时任务，利用Timer和Time，我们可以轻轻松松完成这件事，例如下面这样。
+很多时候，我们想要创建一个定时任务，利用`Timer`和`Time`，我们可以轻轻松松完成这件事，例如下面这样。
 
 ```rust
 //返回一个闭包，这个闭包会在每次游戏循环里被执行，当返回true时系统将会执行
@@ -145,7 +145,7 @@ pub fn on_real_timer(duration: Duration) -> impl FnMut(Res<Time<Real>>) -> bool 
 app.add_system(Update,some_system.run_if(on_real_timer(Durarion::from_sec_32(1.0))))
 ```
 
-我们不需要重复编写这些功能，Bevy在bevy_time中已经为我们提供了一套常用的conditions，读者可以查看[文档](https://docs.rs/bevy_time/0.17.3/bevy_time/common_conditions/index.html)。
+我们不需要重复编写这些功能，Bevy在`bevy_time`中已经为我们提供了一套常用的`conditions`，读者可以查看[文档](https://docs.rs/bevy_time/0.17.3/bevy_time/common_conditions/index.html)。
 
 ### 4.3.2 定时执行系统（进阶）
 
@@ -180,4 +180,3 @@ fn animate(mut state: ResMut<AnimationState>, time: Res<Time>) {
     state.current += state.speed * time.delta_secs();
 }
 ```
-

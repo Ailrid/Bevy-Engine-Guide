@@ -46,7 +46,7 @@ commands.spawn((Player)
   .with_children(|parent| {
 			parent.spawn((Car,));
   });
-   
+
 //也可以使用宏来完成
 commands.spawn((Player),
   children![
@@ -160,7 +160,7 @@ struct SomeComponent;
 |   3    |   -    |    ✓    |   75   |   20   |
 |   4    |   ✓    |    -    |   80   |   15   |
 
-​	现在，我们可以将其分为两个`Archetype`并引用上面表中的数据。当我们需要找到拥有`Player`的实体时，我们可以根据原型直接排除第一个`Archetype`上的所有实体。完美！现在我们的查询系统可以通过`Archetype`知道那些实体拥有同样的结构以此来对操作进行并行加速了。
+ 现在，我们可以将其分为两个`Archetype`并引用上面表中的数据。当我们需要找到拥有`Player`的实体时，我们可以根据原型直接排除第一个`Archetype`上的所有实体。完美！现在我们的查询系统可以通过`Archetype`知道那些实体拥有同样的结构以此来对操作进行并行加速了。
 
 | Entity | Monster | Health | Attack |
 | :----: | :-----: | :----: | :----: |
@@ -369,7 +369,7 @@ some_system.run_if(
 )
 ```
 
-同时，Bevy也为我们提供了一些常用的判断条件，这些条件函数将在以后的章节中依次介绍，与ECS系统相关的条件函数可以在[文档](https://docs.rs/bevy/0.17.3/bevy/ecs/prelude/index.html)里的Functions部分下找到。
+同时，Bevy也为我们提供了一些常用的判断条件，这些条件函数将在以后的章节中依次介绍，与ECS系统相关的条件函数可以在[文档](https://docs.rs/bevy/0.17.3/bevy/ecs/prelude/index.html)里的`Functions`部分下找到。
 
 ### 2.3.3 System Set
 
@@ -509,7 +509,7 @@ add_systems(OnEnter(MyState::StateOne), || {
 })
 ```
 
-### 2.3.5  SystemParam
+### 2.3.5 SystemParam
 
 在前面定义系统时，我们直接将参数作为系统函数的参数，这样做固然方便，但当系统的参数越来越多时会导致我们的参数越来越多也越来越复杂，如果我们能够将其参数单独定义成一个结构体，那么就能将其分离。
 
@@ -552,7 +552,7 @@ fn count_players(mut counter: Local<PlayerCounter>) {
 查看`Query`的定义，可以发现其有两个参数，`QueryData`和`QueryFilter`。
 
 `QueryData`是查询获取的数据类型，将作为查询项返回。只有与请求数据匹配的实体才会生成查询项。
-​	`QueryFilter`是一组可选条件，用于确定查询项应保留还是丢弃。默认值为unit，表示不会应用其他过滤器。
+​ `QueryFilter`是一组可选条件，用于确定查询项应保留还是丢弃。默认值为unit，表示不会应用其他过滤器。
 
 ```rust
 pub struct Query<'world, 'state, D, F = ()>where
@@ -580,7 +580,7 @@ fn multiple_query(query: Query<(&mut ComponentA,Player)>) {
 }
 ```
 
-Query返回的类型是一个**迭代器**，如果想要真正修改这些组件，我们就必须遍历其中的内容。除了使用常见的for循环，Query上还提供了很多便利的方法来获取其内容。
+`Query`返回的类型是一个**迭代器**，如果想要真正修改这些组件，我们就必须遍历其中的内容。除了使用常见的for循环，`Query`上还提供了很多便利的方法来获取其内容。
 
 ```rust
 fn multiple_query(query: Query<(&mut ComponentA,Player)>) {
@@ -635,11 +635,11 @@ fn hurt_boss(boss: Populated<&mut Boss>) {
 
 当简单的组合不能描述我们想要的查询时，Bevy还提供了一些便捷的类型能够使得我们的查询更容易编写。这些类型包括：
 
-| 类型        | 作用                                                         |
-| :---------- | :----------------------------------------------------------- |
-| `Entity`    | 获得查询得到的实体，实体只是一个数字，不需要引用。           |
-| `Option<F>` | 查询可能为`None`。                                           |
-| `AnyOf<T>`  | 指定多个组件，只需要满足这些组件里的任一即可。相当于`Option`的简便方法。 |
+| 类型        | 作用                                                                                                |
+| :---------- | :-------------------------------------------------------------------------------------------------- |
+| `Entity`    | 获得查询得到的实体，实体只是一个数字，不需要引用。                                                  |
+| `Option<F>` | 查询可能为`None`。                                                                                  |
+| `AnyOf<T>`  | 指定多个组件，只需要满足这些组件里的任一即可。相当于`Option`的简便方法。                            |
 | `Ref<T>`    | 获得共享引用，与直接使用&不同的是，**这个类型还拥有一些特殊的方法用于检测组件的内容是否发生变化**。 |
 
 ```rust
@@ -683,7 +683,7 @@ fn change_detect(query: Query<Ref<Player>>) {
 
 在前面，我们只使用了`QueryData`进行查询，如果你细心，你可以发现在查询时虽然我们指定了一些组件，但是这些组件仅用于标识一些实体，而在实际获得后我们并不需要这些组件，也就是说，这些组件仅用于查询过滤条件。
 
-利用Query的第二个泛型参数`QueryFilter`，我们可以将其分离开来，其同样支持以元组的形式指定多个条件，并且具有很多的便捷类型能够使得我们的查询更容易编写，这些类型包括：
+利用`Query`的第二个泛型参数`QueryFilter`，我们可以将其分离开来，其同样支持以元组的形式指定多个条件，并且具有很多的便捷类型能够使得我们的查询更容易编写，这些类型包括：
 
 | 类型         | 含义                                             |
 | ------------ | ------------------------------------------------ |
@@ -693,7 +693,7 @@ fn change_detect(query: Query<Ref<Player>>) {
 | `Changed<T>` | 实体必须有该组件，且该组件在这帧中被更改         |
 | `Added<T>`   | 实体在这帧中添加了该组件                         |
 
-​	我们仅介绍一下`Changed`类型，此过滤器的常见用途是避免值未改变时的冗余工作。就性能和效果而言，以下的两个系统是大致等价的。
+ 我们仅介绍一下`Changed`类型，此过滤器的常见用途是避免值未改变时的冗余工作。就性能和效果而言，以下的两个系统是大致等价的。
 
 ```rust
 fn system1(q: Query<&MyComponent, Changed<Transform>>) {
@@ -711,7 +711,7 @@ fn system2(q: Query<(&MyComponent, Ref<Transform>)>) {
 
 Bevy虽然有强大的查询系统，不过当查询需要的条件越来越多时就会出现一些不可避免的问题。由于Rust的限制，最多只能存在15个参数，虽然我们可以对元组进行嵌套来解决这个问题，不过如果我们能够定义自己的查询类型，那么我们的代码就能够漂亮的多。该部分内容读者可查看[文档](https://doc.qu1x.dev/bevy_trackball/bevy/ecs/query/trait.QueryData.html)，Bevy对此已有详细的说明。
 
-## 2.5  Resource
+## 2.5 Resource
 
 在第一章中写到`Resource`是一个全局单例。用于保存一些在游戏的整个生命周期里都存在的数据，例如游戏设置等。
 
@@ -739,11 +739,11 @@ fn add_score(mut commands: Commands) {
 
 ```rust
 //获得资产的可变引用以便更改
-fn some_system(mut score: ResMut<Score>) 
+fn some_system(mut score: ResMut<Score>)
 //只获得共享引用
-fn some_system(score: Res<Score>) 
+fn some_system(score: Res<Score>)
 //如果资产可能尚未创建，那么需要使用Option使之变为可选
-fn some_system(mut score: Option<ResMut<Score>>) 
+fn some_system(mut score: Option<ResMut<Score>>)
 ```
 
 除了作为一个可以在系统中共享的数据单例，Bevy中许多功能的实现也都是基于`Resource`来实现的，在前面我们能已经介绍了一部分，这些内容如下。
@@ -769,7 +769,7 @@ Bevy里还为我们提供了一组与`Resource`相关的conditions，这些可�
 
 ### 2.6.1 用法回顾
 
-在前面，我们曾简单的介绍过如何使用`Message`来在多个系统之间进行消息的传递，其最简单的使用方式如下。我们首先使用`Message`宏定义了消息，然后在App中注册了消息，最后我们使用`MessageWriter`和`MessageReader`来进行消息的发送和读取。
+在前面，我们曾简单的介绍过如何使用`Message`来在多个系统之间进行消息的传递，其最简单的使用方式如下。我们首先使用`Message`宏定义了消息，然后在`App`中注册了消息，最后我们使用`MessageWriter`和`MessageReader`来进行消息的发送和读取。
 
 ```rust
 //在这里定义消息
@@ -809,7 +809,7 @@ fn read_message(mut messages: MessageReader<CustomMessage>) {
 
 ### 2.6.2 Message
 
-使用`Message`宏会自动为结构体实现`Message` `trait`。实际的消息是存储在一个[`Messages`](https://docs.rs/bevy_ecs/0.17.3/bevy_ecs/message/struct.Messages.html)资源中，在bevy_ecs中其实定义如下，其包含两个队列用来存储消息，我们写入的消息就是存储在了这两个队列中。
+使用`Message`宏会自动为结构体实现`Message` `trait`。实际的消息是存储在一个[`Messages`](https://docs.rs/bevy_ecs/0.17.3/bevy_ecs/message/struct.Messages.html)资源中，在`bevy_ecs`中其实定义如下，其包含两个队列用来存储消息，我们写入的消息就是存储在了这两个队列中。
 
 `messages_a`中存储了上一帧中的消息，`messages_b`中存储了当前帧插入的消息。
 
@@ -1046,12 +1046,12 @@ fn main() {
 
 ## 2.10 章节回顾
 
-在这一章里，介绍了整个bevy_ecs crate中的主要内容，该部分是bevy能够运行的基石，同时也提供了强大的功能。利用依赖注入和ecs模式，bevy为我们搭建好了整个游戏的基础框架，使得我们不必再花费精力在状态管理和游戏循环以及并发之中。
+在这一章里，介绍了整个`bevy_ecs` crate中的主要内容，该部分是bevy能够运行的基石，同时也提供了强大的功能。利用依赖注入和ecs模式，Bevy为我们搭建好了整个游戏的基础框架，使得我们不必再花费精力在状态管理和游戏循环以及并发之中。
 
-阅读完这些内容，你现在应该已经能够看懂bevy储存库下example中的相当多内容了。虽然我们没有对ecs进行全面的细节介绍，但是通过这些介绍，你也应该能够自己自主探索剩下的内容了。仔细阅读example下的ecs示例，你会有新的收获。
+阅读完这些内容，你现在应该已经能够看懂Bevy储存库下example中的相当多内容了。虽然我们没有对ecs进行全面的细节介绍，但是通过这些介绍，你也应该能够自己自主探索剩下的内容了。仔细阅读example下的ecs示例，你会有新的收获。
 
 > [!NOTE]
 >
-> 其实利用bevy_app、bevy_ecs、bevy_time三个crate，就能实现一个最基本的应用程序框架，有时候这是非常有用的。
+> 其实利用`bevy_app`、`bevy_ecs`、`bevy_time`三个crate，就能实现一个最基本的应用程序框架，有时候这是非常有用的。
 >
 > 例如你想编写一个没有窗口但是又不停运行的系统，但是又不想使用while和状态机来进行麻烦的状态管理，那么使用这三个crate就能解决你的问题。

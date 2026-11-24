@@ -4,13 +4,13 @@
 
 在前面我们说到，元编程的实现类型多种多样，有运行时反射、编译期宏、还有UE5那样的外挂反射和Zig这种独树一帜的`comptime`关键字等等。那么Bevy里主要利用了什么？
 
-答案是前两种。Bevy即为我们提供了运行时反射的能力，又利用宏和Rust强大的泛型能力实现了**编译期单态化与静态分发**。其中前者由bevy_reflect这个crate提供，后者则主要在bevy_ecs中实现。
+答案是前两种。Bevy即为我们提供了运行时反射的能力，又利用宏和Rust强大的泛型能力实现了**编译期单态化与静态分发**。其中前者由`bevy_reflect`这个crate提供，后者则主要在`bevy_ecs`中实现。
 
 > [!NOTE]
 >
 > 想一想，为什么bevy要把他们分开，分别使用运行时反射和编译期宏？（提示：运行时反射的优点和代价是什么）
 
-首先让我们从比较容易理解的运行时反射来研究一下, bevy_reflect该如何使用？他的内部工作原理又是什么？
+首先让我们从比较容易理解的运行时反射来研究一下, `bevy_reflect`该如何使用？他的内部工作原理又是什么？
 
 ## 11.2 基本概念
 
@@ -76,7 +76,7 @@ struct MyStruct {
 
 ## 11.3 反射用例
 
-现在，让我们来真正看看到底该如何真正的使用bevy_reflect吧。
+现在，让我们来真正看看到底该如何真正的使用`bevy_reflect`吧。
 
 ### 11.3.1 结构体/枚举/元组反射
 
@@ -141,7 +141,7 @@ assert_eq!(
 
 另外，让我们再补充一下，所谓的`TypeInfo`和`TypeId`到底是什么？
 
-对于`TypeInfo`，这是bevy_reflect里用于标识元数据属性信息的一个枚举，就类似于之前我们看到的`ReflectRef`那样，让我们能够将一个类型的元数据属性信息转换成正确的形式。
+对于`TypeInfo`，这是`bevy_reflect`里用于标识元数据属性信息的一个枚举，就类似于之前我们看到的`ReflectRef`那样，让我们能够将一个类型的元数据属性信息转换成正确的形式。
 
 ```rust
 pub enum TypeInfo {
@@ -161,13 +161,13 @@ pub enum TypeInfo {
 
 - [`Typed::type_info`](https://docs.rs/bevy_reflect/latest/bevy_reflect/trait.Typed.html#tymethod.type_info)
 
--  [`DynamicTyped::reflect_type_info`](https://docs.rs/bevy_reflect/latest/bevy_reflect/trait.DynamicTyped.html#tymethod.reflect_type_info)
+- [`DynamicTyped::reflect_type_info`](https://docs.rs/bevy_reflect/latest/bevy_reflect/trait.DynamicTyped.html#tymethod.reflect_type_info)
 
 - [`PartialReflect::get_represented_type_info`](https://docs.rs/bevy_reflect/latest/bevy_reflect/trait.PartialReflect.html#tymethod.get_represented_type_info)
 
 - [`TypeRegistry::get_type_info`](https://docs.rs/bevy_reflect/latest/bevy_reflect/struct.TypeRegistry.html#method.get_type_info)
 
-而`TypeId` 是Rust标准库提供的一个极其底层的机制，大多数时候你都不用接触他，但一旦要用到它时就变得非常重要。简而言之，`TypeId` 就是Rust编译器在编译期为每一个类型生成的唯一身份证号（u128类型）。比如在Bevy中，所有的Component都存放在`World`里。`World` 底层的哈希表就是以`TypeId`作为Key的。
+而`TypeId` 是Rust标准库提供的一个极其底层的机制，大多数时候你都不用接触他，但一旦要用到它时就变得非常重要。简而言之，`TypeId` 就是Rust编译器在编译期为每一个类型生成的唯一身份证号（u128类型）。比如在Bevy中，所有的`Component`都存放在`World`里。`World` 底层的哈希表就是以`TypeId`作为Key的。
 
 而上面的 `tooltip.downcast_ref::<Tooltip>()`这一行代码，实际上就是在比较泛型参数 `Tooltip` 的 `TypeId::of::<Tooltip>()`和内部的Id是否一致。
 
@@ -200,7 +200,7 @@ assert_eq!(cloned.downcast_ref::<Player>(), Some(&Player { id: 123 }));
 
 在前面我们说，`Reflect`宏会根据你的类型形态，自动实现`Struct`、`TupleStruct`或 `Enum`。
 
-这里说的`Struct`和其他的到底是什么呢？这是bevy_reflect中的一个用来代表数据类型的`Trait`（“继承”自`PartialReflect`）。通过将某些类型的特定操作包装成一个`Trait`，这样就可以将一个`PartialReflect`当作相应的Rust中的原生类型并提供一些特定的方法，这样就不用在通用的`PartialReflect`进行很多危险的操作了。
+这里说的`Struct`和其他的到底是什么呢？这是`bevy_reflect`中的一个用来代表数据类型的`Trait`（“继承”自`PartialReflect`）。通过将某些类型的特定操作包装成一个`Trait`，这样就可以将一个`PartialReflect`当作相应的Rust中的原生类型并提供一些特定的方法，这样就不用在通用的`PartialReflect`进行很多危险的操作了。
 
 具体而言，我们拥有如下的这些`trait`，他们均“继承”自`PartialReflect`。
 
@@ -212,7 +212,7 @@ assert_eq!(cloned.downcast_ref::<Player>(), Some(&Player { id: 123 }));
 - [`Struct`](https://docs.rs/bevy/latest/bevy/prelude/trait.Struct.html)
 - [`TupleStruct`](https://docs.rs/bevy/latest/bevy/prelude/trait.TupleStruct.html)
 - [`Enum`](https://docs.rs/bevy/latest/bevy/reflect/enums/trait.Enum.html)
-- [`Function`](https://docs.rs/bevy/latest/bevy/prelude/trait.Function.html) 
+- [`Function`](https://docs.rs/bevy/latest/bevy/prelude/trait.Function.html)
 
 例如`Struct`这个`trait`看起来就是这样，可以看到这里拥有很多`struct`上才有意义的方法，比如使用字符串访问字段等等，这些在元组或枚举上是无效的操作。
 
@@ -289,7 +289,7 @@ assert!(dynamic.try_as_reflect().is_none());
 
 前面我们在`pub trait Struct: PartialReflect`中并没有看到任何能够添加或者删除字段的方法，但有一个方法格外的显眼：`fn to_dynamic_struct(&self) -> DynamicStruct { ... }`。
 
-这说明，bevy_reflect其实为前面我们说的每一种类型的`trait`都实现了对应的动态类型，所以自然而然的，我们拥有下面这些：
+这说明，`bevy_reflect`其实为前面我们说的每一种类型的`trait`都实现了对应的动态类型，所以自然而然的，我们拥有下面这些：
 
 - [`DynamicTuple`](https://docs.rs/bevy/latest/bevy/reflect/tuple/struct.DynamicTuple.html)
 - [`DynamicArray`](https://docs.rs/bevy/latest/bevy/reflect/array/struct.DynamicArray.html)
@@ -299,7 +299,7 @@ assert!(dynamic.try_as_reflect().is_none());
 - [`DynamicTupleStruct`](https://docs.rs/bevy/latest/bevy/reflect/tuple_struct/struct.DynamicTupleStruct.html)
 - [`DynamicEnum`](https://docs.rs/bevy/latest/bevy/reflect/enums/struct.DynamicEnum.html)
 
- 通过获得这些动态类型，我们就可以真正的进行 [insert](https://docs.rs/bevy/latest/bevy/reflect/structs/struct.DynamicStruct.html#method.insert) 、[remove_at](https://docs.rs/bevy/latest/bevy/reflect/structs/struct.DynamicStruct.html#method.remove_at)、 [remove_by_name](https://docs.rs/bevy/latest/bevy/reflect/structs/struct.DynamicStruct.html#method.remove_by_name)等操纵结构体的方法了。
+通过获得这些动态类型，我们就可以真正的进行 [insert](https://docs.rs/bevy/latest/bevy/reflect/structs/struct.DynamicStruct.html#method.insert) 、[remove_at](https://docs.rs/bevy/latest/bevy/reflect/structs/struct.DynamicStruct.html#method.remove_at)、 [remove_by_name](https://docs.rs/bevy/latest/bevy/reflect/structs/struct.DynamicStruct.html#method.remove_by_name)等操纵结构体的方法了。
 
 ```rust
 // 通过这个动态类型代理，我们可以动态地读取字段
@@ -420,7 +420,7 @@ let return_info:&ReturnInfo = signatures.return_info();
 // 于是我们可以发现一件事，DynamicFunction上的这两个方法实际上都只是简单的调用了 SignatureInfo 而已
 ```
 
- [ArgInfo](https://docs.rs/bevy/latest/bevy/reflect/func/args/struct.ArgInfo.html)类型代表了一个确切的函数参数的信息，通过他，我们终于可以获得一个参数的类型信息、名称、在参数表中的位置了。bevy_reflect为我们提供了非常多有用的方法，包括下面这些。
+[ArgInfo](https://docs.rs/bevy/latest/bevy/reflect/func/args/struct.ArgInfo.html)类型代表了一个确切的函数参数的信息，通过他，我们终于可以获得一个参数的类型信息、名称、在参数表中的位置了。`bevy_reflect`为我们提供了非常多有用的方法，包括下面这些。
 
 ```rust
 for arg in args.iter(){
@@ -428,9 +428,9 @@ for arg in args.iter(){
     arg.index();
     // fn ty(&self) -> &Type 返回参数的Rust底层类型
     arg.ty();
-    // fn type_id(&self) -> TypeId 返回参数类型的TypeId 
+    // fn type_id(&self) -> TypeId 返回参数类型的TypeId
     arg.type_id();
-    // 检查给出的类型是否匹配,这只比较了类型之间的 TypeId，并未验证它们是否共享相同的类型路径 
+    // 检查给出的类型是否匹配,这只比较了类型之间的 TypeId，并未验证它们是否共享相同的类型路径
     arg.is::<T>();
     // 检查参数是引用/可变引用还是所有权转移
     args.ownership();
@@ -447,7 +447,7 @@ for arg in args.iter(){
 
 ---
 
-在rust中，对于闭包的区分我们有`Fn`和 `FnMut`和`FnOnce`，你可能已经猜到了，我们前面的`DynamicFunction`对应的其实就是`Fn`，而`FnMut`，当然也有一个`DynamicFunctionMut`！
+在Rust中，对于闭包的区分我们有`Fn`和 `FnMut`和`FnOnce`，你可能已经猜到了，我们前面的`DynamicFunction`对应的其实就是`Fn`，而`FnMut`，当然也有一个`DynamicFunctionMut`！
 
 他们的区别和`Fn`和 `FnMut`的区别几乎是一样的，当我们的闭包需要修改外部的变量时，我们就需要使用`into_function_mut()`方法生成一个`DynamicFunctionMut`。
 
@@ -463,7 +463,7 @@ for arg in args.iter(){
 
 现在，我们还要做另一件事。既然我们已经知道了怎么通过反射查询一个函数的参数信息，那我们便可以通过这些信息组装成一个合适的参数列表，然后动态调用函数。可是，**我们该怎么组装这样一个列表然后调用这个反射的函数对象呢？**
 
-bevy_reflect为我们提供了一个[ArgList](https://docs.rs/bevy/latest/bevy/reflect/func/struct.ArgList.html)类型，这就是我们需要的，一份可以传递给 `DynamicFunction`或`DynamicFunctionMut`的参数列表。我们可以像这样，创建一个参数列表。
+`bevy_reflect`为我们提供了一个[ArgList](https://docs.rs/bevy/latest/bevy/reflect/func/struct.ArgList.html)类型，这就是我们需要的，一份可以传递给 `DynamicFunction`或`DynamicFunctionMut`的参数列表。我们可以像这样，创建一个参数列表。
 
 ```rust
 let foo = 123;
@@ -511,7 +511,7 @@ dbg!(closure.call_once(args).unwrap());
 
 现在，让我们补充介绍一下，**对于函数重载和泛型函数这些情况下该如何正确使用反射呢？**
 
-其实按照正确的说法，rust本身是**不支持函数重载**的。但是在bevy_reflect中，通过一些魔法，我们可以做到函数重载的功能。即一个`DynamicFunction`对象，能够拥有多个`SignatureInfo`和相应的实现，这和C++中的函数重载是相同的。
+其实按照正确的说法，Rust本身是**不支持函数重载**的。但是在`bevy_reflect`中，通过一些魔法，我们可以做到函数重载的功能。即一个`DynamicFunction`对象，能够拥有多个`SignatureInfo`和相应的实现，这和C++中的函数重载是相同的。
 
 `DynamicFunction`和`DynamicFunctionMut`上有一个构造函数方法，其签名如下。这里的F是一个实现了`IntoFunction`的类型。
 
@@ -528,7 +528,7 @@ where
     F: IntoFunctionMut<'a, Marker>
 ```
 
-前面我们说到，bevy_reflect为0-15个参数的函数均实现了`IntoFunction`，也就是说，我们完全可以把任何一个函数拿过来，将两个函数完全**合二为一**，哪怕他们在rust里根本不是一个函数！于是我们就可以写出下面这样**魔鬼般的代码。**
+前面我们说到，`bevy_reflect`为0-15个参数的函数均实现了`IntoFunction`，也就是说，我们完全可以把任何一个函数拿过来，将两个函数完全**合二为一**，哪怕他们在Rust里根本不是一个函数！于是我们就可以写出下面这样**魔鬼般的代码。**
 
 ```rust
 fn add<T: Add<Output = T>>(a: T, b: T) -> T {
@@ -576,9 +576,9 @@ let result = func.call(args).unwrap().unwrap_owned();
 assert_eq!(result.try_take::<i32>().unwrap(), 200);
 ```
 
-而对于泛型函数，遗憾的是bevy_reflect无法直接对泛型函数进行反射，泛型函数在 Rust 里不是一个函数，而是一个**函数模板**。它没有独立的 `TypeId`，也没有唯一的签名。不过这并不是完全无法做到的，实际上正如我们能前面的代码中写的那样，**通过手动单态化，仍然可以对单态化之后的泛型函数进行反射。**
+而对于泛型函数，遗憾的是`bevy_reflect`无法直接对泛型函数进行反射，泛型函数在 Rust 里不是一个函数，而是一个**函数模板**。它没有独立的 `TypeId`，也没有唯一的签名。不过这并不是完全无法做到的，实际上正如我们能前面的代码中写的那样，**通过手动单态化，仍然可以对单态化之后的泛型函数进行反射。**
 
-###  11.3.3 trait反射
+### 11.3.3 trait反射
 
 `trait`在编译后有两种形态，这两种形态决定了对于`trait`的反射是更加棘手的。
 
@@ -620,13 +620,13 @@ impl Damageable for Zombie {
 
 如何才能曲线救国呢？不管怎么样，我们必须通过某种方式把这个`trait`相关的信息保存到和类型`Zombie`相关的某种数据结构上。
 
-bevy_reflect为我们提供了这样一种数据结构，即[`TypeRegistry`](https://docs.rs/bevy/latest/bevy/reflect/struct.TypeRegistry.html)。用一句话来概括：一个`TypeRegistry`的核心是一个键为`TypeId`值为 [`TypeRegistration`](https://docs.rs/bevy_reflect/latest/bevy_reflect/struct.TypeRegistration.html) 的`HashMap`，而一个`TypeRegistration` 则是一个键为`TypeId`值为Box<dyn  [`TypeData`](https://docs.rs/bevy_reflect/latest/bevy_reflect/trait.TypeData.html) >的`HashMap`。
+`bevy_reflect`为我们提供了这样一种数据结构，即[`TypeRegistry`](https://docs.rs/bevy/latest/bevy/reflect/struct.TypeRegistry.html)。用一句话来概括：一个`TypeRegistry`的核心是一个键为`TypeId`值为 [`TypeRegistration`](https://docs.rs/bevy_reflect/latest/bevy_reflect/struct.TypeRegistration.html) 的`HashMap`，而一个`TypeRegistration` 则是一个键为`TypeId`值为Box<dyn [`TypeData`](https://docs.rs/bevy_reflect/latest/bevy_reflect/trait.TypeData.html) >的`HashMap`。
 
 然而我们在前面说到，`trait`并不是一个具体的结构，甚至在静态分发下编译后直接消失了，我们该怎么保存这些数据呢？
 
 聪明的你肯定能想到，如果我们能够编写一个结构体，并为结构体实现一些方法，然后在结构体的这些方法内把调用转发给`trait`，我们就可以做到把**无形变有形**，这样以来就能够保存这些`trait`数据了。而**这个用曲线保存trait信息的结构体，在这里就叫做`TypeData`。顾名思义，这是一个用来保存类型的数据结构，虽然其是一个结构体。**
 
-bevy_reflect为我们提供了这样一个泛型，只要我们实现他，bevy_reflect就可以为我们自动从一个struct里提取出一个
+`bevy_reflect`为我们提供了这样一个泛型，只要我们实现他，`bevy_reflect`就可以为我们自动从一个`struct`里提取出一个
 
 ```rust
 pub trait CreateTypeData<T, Input = ()>: TypeData {
@@ -643,9 +643,9 @@ pub trait TypeData: Downcast + Send + Sync {
 
 那么，让我们来尝试一下，应该如何来写这些代码呢？
 
-我们可不想为每个用到`Damageable`的`struct`都编写一个相应的适配，所以该怎么让才能让rust自己为我们来编写呢？在前面我们说到，一个`dyn Reflect`可以被`downcast_mut`为一个具体的类型，而这个方法正好是一个泛型，或许我们能够利用泛型参数来解决这个问题。
+我们可不想为每个用到`Damageable`的`struct`都编写一个相应的适配，所以该怎么让才能让Rust自己为我们来编写呢？在前面我们说到，一个`dyn Reflect`可以被`downcast_mut`为一个具体的类型，而这个方法正好是一个泛型，或许我们能够利用泛型参数来解决这个问题。
 
-让我们先拼凑出这些代码。当使用时，我们让rust编译器为我们根据泛型参数自动推断出应该转换为什么类型。可是这里的T应该是个什么类型才能让我们调用`trait`上的方法呢？嗯，没错，这里的T应该是我们上面说到的`TypeData`，我们先把这件事记下。
+让我们先拼凑出这些代码。当使用时，我们让Rust编译器为我们根据泛型参数自动推断出应该转换为什么类型。可是这里的T应该是个什么类型才能让我们调用`trait`上的方法呢？嗯，没错，这里的`T`应该是我们上面说到的`TypeData`，我们先把这件事记下。
 
 ```rust
 // 这里的T应该是什么类型呢？他应该是我们的TypeData，这个TypeData应该能够转发damage方法调用给真正的trait
@@ -669,7 +669,7 @@ where
         Self {
             damage: |reflect, damage| {
                 let damageable = reflect.downcast_mut::<T>().unwrap();
-                let damage = damage.take::<T::Health>().unwrap(); 
+                let damage = damage.take::<T::Health>().unwrap();
                 damageable.damage(damage);
             },
         }
@@ -704,7 +704,7 @@ impl<T> CreateTypeData<T> for ReflectDamageable
 
 **impl ReflectDamageable中damage →struct ReflectDamageable中的damage**
 
-其中后者是bevy_reflect自动调用我们编写的`create_type_data`生成的。这时我们通过泛型紧箍咒强行把`Damageable`添加到了其中，这时rust编译器将从这里把这个约束传播并求解，于是编译器将会反推出 `Zombie: Reflect + Damageable` 必须成立。
+其中后者是`bevy_reflect`自动调用我们编写的`create_type_data`生成的。这时我们通过泛型紧箍咒强行把`Damageable`添加到了其中，这时Rust编译器将从这里把这个约束传播并求解，于是编译器将会反推出 `Zombie: Reflect + Damageable` 必须成立。
 
 ```rust
 // 把这些信息注册到一个TypeRegistry里
@@ -757,7 +757,7 @@ assert_eq!(value.health(), 50);
 
 ### 11.3.4 序列化
 
-反射最直接的应用就是序列化，例如著名的 [`serde`](https://docs.rs/serde/1.0.229/x86_64-unknown-linux-gnu/serde/index.html) 库，就是依赖宏来对结构体实现反射以添加序列化保存和读取功能的。bevy_reflect同样为我们提供的更强的反射功能，通过反射，我们可实现从文本中读取数据并动态`spwan`实体与组件。
+反射最直接的应用就是序列化，例如著名的 [`serde`](https://docs.rs/serde/1.0.229/x86_64-unknown-linux-gnu/serde/index.html) 库，就是依赖宏来对结构体实现反射以添加序列化保存和读取功能的。`bevy_reflect`同样为我们提供的更强的反射功能，通过反射，我们可实现从文本中读取数据并动态`spwan`实体与组件。
 
 首先来让我们看看如何序列化一个实体与之上的组件。要做到这件事，我们需要用到一个序列化器，bevy为我们提供了两种：[`ReflectSerializer`](https://docs.rs/bevy_reflect/latest/bevy_reflect/serde/struct.ReflectSerializer.html)与[`TypedReflectSerializer`](https://docs.rs/bevy_reflect/latest/bevy_reflect/serde/struct.TypedReflectSerializer.html)。从名称就可以直接看出，后一种序列化器会保存类型信息。
 
@@ -830,7 +830,7 @@ impl<P: ReflectSerializerProcessor> Serialize for TypedReflectSerializer<'_, P> 
     where
         S: Serializer,
     {
-       	// 让我们忽略这之前的代码  
+       	// 让我们忽略这之前的代码
 
         let output = match self.value.reflect_ref() {
             ReflectRef::Struct(struct_value) => StructSerializer {
@@ -927,7 +927,7 @@ impl<P: ReflectSerializerProcessor> Serialize for StructSerializer<'_, P> {
             .registry
             .get(type_info.type_id())
             .and_then(|registration| registration.data::<SerializationData>());
-        
+
         let ignored_len = serialization_data.map(SerializationData::len).unwrap_or(0);
         let mut state = serializer.serialize_struct(
             struct_info.type_path_table().ident().unwrap(),

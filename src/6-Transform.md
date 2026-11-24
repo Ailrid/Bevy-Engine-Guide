@@ -9,16 +9,16 @@
 对于空间中的一个向量，利用我们的正交基，可以将其表示为$$\mathbf{a} = x \mathbf{e_x} + y \mathbf{e_y} + z \mathbf{e_z}$$即：
 
 $$
-\mathbf{a} = 
-\begin{bmatrix} 
-\mathbf{e}_x & \mathbf{e}_y & \mathbf{e}_z 
-\end{bmatrix} 
-\begin{bmatrix} 
-x \\ y \\ z 
+\mathbf{a} =
+\begin{bmatrix}
+\mathbf{e}_x & \mathbf{e}_y & \mathbf{e}_z
+\end{bmatrix}
+\begin{bmatrix}
+x \\ y \\ z
 \end{bmatrix}
 $$
 
-一般情况下，我们将其基的三个系数，成为a在该基下的坐标。即$\mathbf{a}$的坐标为$\begin{bmatrix} x \\ y \\ z  \end{bmatrix} $
+一般情况下，我们将其基的三个系数，成为a在该基下的坐标。即$\mathbf{a}$的坐标为$\begin{bmatrix} x \\ y \\ z \end{bmatrix} $
 
 ### 6.1.2 旋转
 
@@ -94,6 +94,7 @@ $$
 这意味着，对于正交旋转矩阵，**其逆矩阵等于其转置矩阵**（$\mathbf{R}^{-1} = \mathbf{R}^T$，这是一个很重要的性质！）。
 
 **小结：不管是如何进行旋转变换，我们总要找出一个旋转矩阵，然后用旋转矩阵和原来的坐标做左乘，即可得到新的旋转之后的坐标。在正交基的情况下，这个矩阵就是方向余弦阵，因此我们有**
+
 $$
 \mathbf{x'} = \mathbf{R}^{-1}\mathbf{x}= \mathbf{R}^{T}\mathbf{x} \\
 \mathbf{x} = \mathbf{R} \mathbf{x'}
@@ -102,19 +103,21 @@ $$
 ### 6.1.3 平移
 
 相对于旋转，平移在直觉上要简单得多。在三维空间中，平移仅仅是将物体从一个点 $\mathbf{p}$ 移动到另一个点 $\mathbf{p}'$，其变换过程可以简单地表示为向量加法：
+
 $$
 \mathbf{p}' = \mathbf{p} + \mathbf{t}
 $$
-
 
 其中 $\mathbf{t} = [t_x, t_y, t_z]^T$ 是我们的平移向量。
 
 ### 6.1.4 World-to-Local
 
 到目前为止，我们已经用 $3 \times 3$ 矩阵 $\mathbf{R}$ 解决了旋转和缩放。如果我们想对坐标系同时进行旋转和平移，那么我们的坐标变换公式会变成：
+
 $$
 \mathbf{x'} = \mathbf{T}\mathbf{x} + \mathbf{t}
 $$
+
 其中$\mathbf{x}$是原来坐标系下的坐标，$\mathbf{x'}$是变换之后的坐标。
 
 这个公式在数学上被称为**仿射变换**。然而，从计算机图形学和引擎设计的角度来看，这个公式不适合硬件加速运算：
@@ -125,17 +128,19 @@ $$
 为了将平移这个“加法”操作统一进矩阵的“乘法”大门，我们需要引入**齐次坐标**。我们将三维向量 $[x, y, z]^T$ 提升到四维，增加一个分量 $w=1$。
 
 通过构建一个 **$4 \times 4$ 矩阵**，可以将旋转 $\mathbf{R}$ 和平移 $\mathbf{t}$ 完美地融合在一起：
+
 $$
-\begin{bmatrix} x' \\ y'  \\ z'   \\ 1 \end{bmatrix} = 
-\left[ \begin{array}{ccc|c} 
+\begin{bmatrix} x' \\ y'  \\ z'   \\ 1 \end{bmatrix} =
+\left[ \begin{array}{ccc|c}
 \mathbf{e}'_x \cdot \mathbf{e}_x & \mathbf{e}'_x \cdot \mathbf{e}_y & \mathbf{e}'_x \cdot \mathbf{e}_z & t_a \\
 \mathbf{e}'_y \cdot \mathbf{e}_x & \mathbf{e}'_y \cdot \mathbf{e}_y & \mathbf{e}'_y \cdot \mathbf{e}_z & t_b \\
 \mathbf{e}'_z \cdot \mathbf{e}_x & \mathbf{e}'_z \cdot \mathbf{e}_y & \mathbf{e}'_z \cdot \mathbf{e}_z & t_c \\
-\hline 
-0 & 0 & 0 & 1 
+\hline
+0 & 0 & 0 & 1
 \end{array} \right]
 \begin{bmatrix} x \\ y \\ z \\ 1 \end{bmatrix}
 $$
+
 对于这个式子，我们把中间的矩阵记作如下，这个变换叫做 **World-to-Local（世界坐标系到局部坐标系）** 变换，**其中$\mathbf{P}$局部坐标系的原点，在世界坐标系下的坐标。**
 
 > [!IMPORTANT]
@@ -143,13 +148,12 @@ $$
 > 很多教程和库（如 OpenCV/SLAM 等）直接将变换矩阵的平移项记作 $\mathbf{t}$。**此时的 $\mathbf{t}$ 并不是局部坐标系原点 $\mathbf{P}$ 本身**，而是 $\mathbf{P}$ 在局部坐标系下经过旋转补偿后的投影，即 $\mathbf{t} = -\mathbf{R}^T \mathbf{P}$。从几何含义上看，这实际上就是**世界坐标系原点，在局部坐标系下的坐标**。
 
 $$
-\mathbf{M}_{W \to L} = \left[ \begin{array}{c:c} 
+\mathbf{M}_{W \to L} = \left[ \begin{array}{c:c}
 \mathbf{R}^T_{3 \times 3} & \mathbf{t}_{3 \times 1} \\ \hdashline
-\mathbf{0}_{1 \times 3} & 1 
+\mathbf{0}_{1 \times 3} & 1
 \end{array} \right] \\
 \mathbf{t} = - \mathbf{R}^T \mathbf{P}
 $$
-
 
 当展开这个矩阵乘法时，你会发现：
 
@@ -159,11 +163,12 @@ $$
 这说明，**无论多么复杂的变换序列（移动、旋转、再移动、再缩放），在底层都可以坍缩为一连串 4x4 矩阵的连乘。** 这也是为什么 GPU 专门针对 4x4 矩阵运算进行了硬件优化。
 
 **小结：如果假设点不动，而坐标系发生了旋转和平移，那么在新的坐标系下的坐标x'与x的关系为：**
+
 $$
 \mathbf{x'} = \mathbf{M}_{W \to L} \mathbf{x} \\
-\mathbf{M}_{W \to L} = \left[ \begin{array}{c:c} 
+\mathbf{M}_{W \to L} = \left[ \begin{array}{c:c}
 \mathbf{R}^T_{3 \times 3} & \mathbf{t}_{3 \times 1} \\ \hdashline
-\mathbf{0}_{1 \times 3} & 1 
+\mathbf{0}_{1 \times 3} & 1
 \end{array} \right]
 $$
 
@@ -172,12 +177,13 @@ $$
 在前面的讨论中，我们研究的是如何将世界坐标映射到新的局部坐标系中。但在构建场景时，我们更常见的操作是：**定义一个物体在自己的局部空间中的样子，然后将其“放置”到世界空间中。**
 
 如果我们已知点在局部坐标系下的坐标 $\mathbf{x'}$，想要反求它在世界坐标系下的坐标 $\mathbf{x}$，只需要对之前的等式 $\mathbf{x'} = \mathbf{M} \mathbf{x}$ 进行求逆操作：
+
 $$
 \mathbf{x} = \mathbf{M}^{-1}_{W \to L} \mathbf{x'}
 $$
 
-
 我们将这个逆矩阵记为 $\mathbf{M}_{L \to W}$。对于齐次变换矩阵 $\mathbf{M}$，其逆矩阵具有非常特殊的结构。利用旋转矩阵的正交性（$\mathbf{R}^{-1} = \mathbf{R}^T$），我们可以直接写出这个矩阵：
+
 $$
 \mathbf{M}_{L \to W} = \left[ \begin{array}{c:c}  \mathbf{R}_{3 \times 3} & \mathbf{t}'_{3 \times 1} \\ \hdashline \mathbf{0}_{1 \times 3} & 1  \end{array} \right] \\
 \mathbf{t}' = -\mathbf{R}\mathbf{t} = \mathbf{P}
@@ -195,17 +201,21 @@ $$
 在上面，我们讨论的都是**坐标系动、点不动**的情况。现在，我们切换到另一个视角：**坐标系 $\{\mathbf{e}_x, \mathbf{e}_y, \mathbf{e}_z\}$ 始终固定不变**，而空间中的点（或向量）从 $\mathbf{p}$ 位置旋转到了 $\mathbf{p}'$ 位置。
 
 显而易见的，点相当于坐标系转换一个角度，等于坐标系**反向旋转（因此这里是R的逆的逆，即R本身）**一个相同的角度，因此我们可以直接得到。
+
 $$
 \mathbf{p}'=\mathbf{R} \mathbf{p}
 $$
+
 对于齐次变换，同样可以容易得到：
+
 $$
 \mathbf{p'} = \mathbf{M}_{point} \mathbf{p} \\
-\mathbf{M}_{point} = \left[ \begin{array}{c:c} 
+\mathbf{M}_{point} = \left[ \begin{array}{c:c}
 \mathbf{R}_{3 \times 3} & \mathbf{t}_{3 \times 1} \\ \hdashline
-\mathbf{0}_{1 \times 3} & 1 
+\mathbf{0}_{1 \times 3} & 1
 \end{array} \right]
 $$
+
 **除此之外，要注意！这里的$\mathbf{p'}$是在原来的坐标系下的坐标，也就是说他和p是同一个坐标系下面的坐标。**
 
 **上一小节的$\mathbf{x'} = \mathbf{M} \mathbf{x}$中的$\mathbf{x'}$是坐标系在旋转后的，新的坐标系下面的，坐标。这很重要！很多教程往往不能正确区分他们。**
@@ -217,19 +227,25 @@ $$
 **注意⚠️！这里是点绕着坐标系旋转，而不是坐标系本身在变化**
 
 根据上一小节中的内容，经过第一次旋转后，点的位置变为：
+
 $$
 \mathbf{x}' = \mathbf{M}_{point1} \mathbf{x}
 $$
+
 此时，$\mathbf{x}'$ 是一个在原始坐标系下表达的新坐标值。
 
 因为第二次旋转 $\mathbf{M}_2$ 依然是相对于**原始坐标系**定义的，它直接作用于当前空间中的任何向量。由于 $\mathbf{x}'$ 此时已经在原始坐标系中就位，我们直接对其应用 $\mathbf{M}_2$：
+
 $$
 \mathbf{x}'' = \mathbf{M}_{point2} (\mathbf{x}')
 $$
+
 将步骤 1 的等式代入步骤 2，利用矩阵乘法的结合律我们得到：
+
 $$
 \mathbf{x}'' =\mathbf{M}_{point2} \mathbf{M}_{point1} \mathbf{x}
 $$
+
 用处：这个公式解释了一个物体的中心点坐标应该如何在固定的世界坐标系中连续变换，只需要**不断的左乘在原来的结果**上即可。
 
 ---
@@ -239,28 +255,38 @@ $$
 **注意⚠️！这里是坐标本身在旋转，而点没有发生变化**
 
 这个问题要稍微难一些。重新回顾我们前面的定义，如果有局部坐标下的坐标 $\mathbf{x'}$，想要反求它在世界坐标系下的坐标 $\mathbf{x}$，我们有：
+
 $$
 \mathbf{x'} = \mathbf{M}^{-1}_{L1 \to W} \mathbf{x}
 $$
+
 现在，我们来考察这两次变换后，最终的坐标系的基，在世界坐标系下的是什么。由于我们仅考虑旋转，因此平移向量是零向量。因此我们得到，每一次变换后，基的变换矩阵为：
+
 $$
-\mathbf{M}_{point} = \left[ \begin{array}{c:c} 
+\mathbf{M}_{point} = \left[ \begin{array}{c:c}
 \mathbf{R}_{3 \times 3} & \mathbf{0}_{3 \times 1} \\ \hdashline
-\mathbf{0}_{1 \times 3} & 1 
+\mathbf{0}_{1 \times 3} & 1
 \end{array} \right] = \mathbf{M}_{L \to W}
 $$
+
 根据情况1的结论，当一个点（向量）绕着定轴连续绝对变换时，基的最终坐标为
+
 $$
 \begin{bmatrix} \mathbf{e''}_x & \mathbf{e''}_y & \mathbf{e''}_z \end{bmatrix} =  \mathbf{M}_{L2 \to W}  \mathbf{M}_{L1 \to W} \begin{bmatrix} \mathbf{e}_x & \mathbf{e}_y & \mathbf{e}_z \end{bmatrix}
 $$
+
 由于点没有发生变化，因此我们有:
+
 $$
 \begin{bmatrix} \mathbf{e}_x & \mathbf{e}_y & \mathbf{e}_z \end{bmatrix} \begin{bmatrix} x \\ y \\ z \end{bmatrix} = \mathbf{M}_{L2 \to W}  \mathbf{M}_{L1 \to W} \begin{bmatrix} \mathbf{e}_x & \mathbf{e}_y & \mathbf{e}_z \end{bmatrix} \begin{bmatrix}  x'' \\ y''  \\ z''  \end{bmatrix}
 $$
-因此我们得到（只有在$\begin{bmatrix} \mathbf{e}_x & \mathbf{e}_y & \mathbf{e}_z \end{bmatrix} $是单位阵下才成立）：
+
+因此我们得到（只有在$\begin{bmatrix} \mathbf{e}\_x & \mathbf{e}\_y & \mathbf{e}\_z \end{bmatrix} $是单位阵下才成立）：
+
 $$
 \mathbf{x}'' =\mathbf{M}^{-1}_{L1 \to W}  \mathbf{M}^{-1}_{L2 \to W} \mathbf{x} = (\mathbf{M}_{L2 \to W}  \mathbf{M}_{L1 \to W})^{-1} \mathbf{x}
 $$
+
 用处：这个公式解释了**多个旋转如何被合并为一个旋转**。
 
 ---
@@ -268,20 +294,24 @@ $$
 情况3：假设某点坐标为$\mathbf{x}$，其**坐标系**按照如下顺序进行了变换：首先**相对于原始坐标系**旋转了一个角度，坐标系的变换矩阵为$\mathbf{M}_{L1 \to W}$，然后**又相对已经旋转后的新的坐标系**再次旋转了一个角度，坐标系变换矩阵为$\mathbf{M}_{L2 \to L1}$，那么最终坐标$\mathbf{x''}$和$\mathbf{x}$的关系是什么？
 
 在第一次旋转时，对于新坐标系下的坐标$\mathbf{x'}$：
+
 $$
 \mathbf{x} = \mathbf{M}_{L1 \to W} \mathbf{x'}
 $$
+
 在第二次旋转时，对于最终的坐标系系下的坐标$\mathbf{x''}$：
+
 $$
 \mathbf{x'} = \mathbf{M}_{L2 \to L1} \mathbf{x''}
 $$
+
 我们可以得到
+
 $$
 \mathbf{x} = \mathbf{M}_{L1 \to W}\mathbf{M}_{L2 \to L1} \mathbf{x''}
 $$
+
 用处：这个公式解释了如何**相对自己目前的坐标来进行连续旋转**，只需要**不断的右乘在原来的变换矩阵**上即可。
-
-
 
 ---
 
@@ -339,21 +369,29 @@ $$
 对于四元数，我们不再详细的复杂证明，而是直接给出结论。
 
 在数学上，四元数可以看作是复数的扩充。一个四元数 $\mathbf{q}$ 由一个实部和三个虚部组成：
+
 $$
 \mathbf{q} = w + x\mathbf{i} + y\mathbf{j} + z\mathbf{k}
 $$
+
 其中 $w, x, y, z$ 是实数，而 $\mathbf{i, j, k}$ 是三个相互正交的虚数单位，满足哈密顿著名的公式：
+
 $$
 \mathbf{i}^2 = \mathbf{j}^2 = \mathbf{k}^2 = \mathbf{ijk} = -1
 $$
+
 为了方便工程计算，我们常将其写成**标量-向量**的形式：
+
 $$
 \mathbf{q} = [w, \mathbf{v}], \quad \text{其中 } \mathbf{v} = [x, y, z]^T
 $$
+
 四元数与旋转向量和旋转角有非常直接的对应关系，要描述“绕单位向量 $\mathbf{n}$ 旋转 $\theta$ 角度”这一动作，对应的**单位四元数**定义为：
+
 $$
 \mathbf{q} = \left[ \cos\frac{\theta}{2}, \mathbf{n}\sin\frac{\theta}{2} \right]
 $$
+
 即：
 
 - $w = \cos(\theta/2)$
@@ -396,18 +434,21 @@ $$\mathbf{q}_1 \mathbf{q}_2 = [w_1w_2 - \mathbf{v}_1 \cdot \mathbf{v}_2, \ w_1\m
 #### 1. 从旋转中构造四元数
 
 要描述“绕单位轴 $\mathbf{n}$ 旋转 $\theta$ 角度”，四元数 $\mathbf{q}$ 的构造公式是：
+
 $$
 \mathbf{q} = \left[ \cos\frac{\theta}{2}, \mathbf{n}\sin\frac{\theta}{2} \right] = [w, \mathbf{v}], \quad \text{其中 } \mathbf{v} = [x, y, z]^T
 $$
+
 其中，$w$ 记录了旋转角度的信息，而虚部向量 $[x, y, z]$ 则记录了旋转轴的方向及其缩放后的分量。用于旋转的四元数必须是**单位四元数**，即 $\|\mathbf{q}\| = 1$。这能保证旋转不会改变物体的缩放比例。
 
 要构造单位四元数，只需要保证n是一个单位旋转轴即可：
 
-
 $$
 \|\mathbf{q}\|^2 = \cos^2\frac{\theta}{2} + \left(n_x^2 + n_y^2 + n_z^2\right)\sin^2\frac{\theta}{2} = \cos^2\frac{\theta}{2} + \sin^2\frac{\theta}{2} = 1
 $$
+
 在实际的物理引擎或游戏引擎中，经过成千上万次的四元数乘法运算后，由于浮点数的精度误差，四元数的模长可能会略微偏离 1。如果 $\|\mathbf{q}\| > 1$，物体会随着旋转不断变大；反之则会萎缩。因此，引擎通常会在每一帧对四元数进行**归一化**处理，确保旋转的“纯净性”：
+
 $$
 \mathbf{q}_{normalized} = \frac{\mathbf{q}}{\|\mathbf{q}\|}
 $$
@@ -415,9 +456,11 @@ $$
 #### 2. 利用四元数计算坐标
 
 给定一个空间点（或向量）$\mathbf{p}$，使用四元数 $\mathbf{q}$ 对其进行旋转的计算公式为：
+
 $$
 \mathbf{p}' = \mathbf{q} \mathbf{p} \mathbf{q}^*
 $$
+
 其中 $\mathbf{q}^*$ 是 $\mathbf{q}$ 的共轭（对于单位四元数，共轭即为其逆 $\mathbf{q}^{-1}$）。这个公式将三维点投影到四维空间进行旋转运算，最后再投影回三维空间。它在数学上完全等价于 $\mathbf{p}' = \mathbf{R}\mathbf{p}$，但计算更平滑且抗干扰。
 
 前面说到，$\theta/2$ 给人一种“只转了一半”的感觉。而在这里，我们可以发现另一半去哪儿了：四元数 $\mathbf{q}$ 与其共轭 $\mathbf{q}^*$ 各自贡献了一次旋转效果，从而在两次“合成”后得到正确的角度。
@@ -434,6 +477,7 @@ $$
 四元数乘法本质上是在执行旋转轴的复合。由于不涉及中间轴的 90° 锁死，无论 $\mathbf{q}_1$ 或 $\mathbf{q}_2$ 是什么角度，乘法结果永远是一个有效的、无畸变的旋转姿态。
 
 如果想把一个旋转“撤销”回来，只需要把四元数的虚部（旋转轴）取反即可。这对应了旋转矩阵的转置 $\mathbf{R}^T$。
+
 $$
 \mathbf{q}_{reverse} = \mathbf{q}^* = [w, -\mathbf{v}]
 $$
@@ -442,7 +486,7 @@ $$
 
 ## 6.3 Transform示例
 
-Bevy中默认的数学运算库叫做glam，Bevy将其重新导出为了bevy_math这个crate。基本上来说，这个crate中包含了一些基本的数学类型，例如我们上面讲过的向量、矩阵、四元数、还有一些额外的辅助函数和数学曲线生成等，其命名方式非常直观，感兴趣的读者可以查看相关的[文档](https://docs.rs/bevy_math/latest/bevy_math/)即可，这里我们不再赘述，只是简单的列出一些常用的类型。
+Bevy中默认的数学运算库叫做`glam`，Bevy将其重新导出为了`bevy_math`这个crate。基本上来说，这个crate中包含了一些基本的数学类型，例如我们上面讲过的向量、矩阵、四元数、还有一些额外的辅助函数和数学曲线生成等，其命名方式非常直观，感兴趣的读者可以查看相关的[文档](https://docs.rs/bevy_math/latest/bevy_math/)即可，这里我们不再赘述，只是简单的列出一些常用的类型。
 
 | 含义     | 类型 |
 | -------- | ---- |
@@ -467,7 +511,7 @@ pub struct Transform {
 }
 ```
 
-那么？我们怎么知道实体在世界坐标系中的坐标呢？bevy为我们提供了一个`GlobalTransform`组件，当你在实体上插入`Transfrom`时，这个组件也会被同时插入。不过一般而言，你不能直接修改实体的`GlobalTransform`，这是由bevy维护的一个内部的坐标状态，通过更改组件的`Transfrom`，bevy会自动更新`GlobalTransform`。
+那么？我们怎么知道实体在世界坐标系中的坐标呢？Bevy为我们提供了一个`GlobalTransform`组件，当你在实体上插入`Transfrom`时，这个组件也会被同时插入。不过一般而言，你不能直接修改实体的`GlobalTransform`，这是由bevy维护的一个内部的坐标状态，通过更改组件的`Transfrom`，Bevy会自动更新`GlobalTransform`。
 
 终于说完了这些枯燥的理论知识。还是让我们来看看我们的代码到底应该是怎么工作的吧！这里我们以bevy的最复杂的`Transfrom`[例子](https://github.com/bevyengine/bevy/blob/main/examples/transforms/align.rs)为例来讲解，至于其他的平移和缩放，相信聪明的你能从其他简单的bevy官方仓库的例子里一下子就看懂。
 
@@ -598,7 +642,7 @@ fn setup(
 
 想象一下。当你的把视线中心对准这一行文字，你是不能确定自己的位置的。为什么？因为你可以始终对准这个点，然后以视线轴为中心，左右旋转自己的头。为了确定到底盯着原点看的时候头顶应该朝哪儿，因此我们才需要一个参考轴，这就是世界坐标系的Y轴（朝正上方）。
 
-因此这段代码的后半段的意思是：我要看着这个点，而且我的头顶要朝着天。有意思的是，如果你把Vec3::Y改成-Vue3::Y，你会发现你得把屏幕倒过来看画面才正常。
+因此这段代码的后半段的意思是：我要看着这个点，而且我的头顶要朝着天。有意思的是，如果你把`Vec3::Y`改成`-Vue3::Y`，你会发现你得把屏幕倒过来看画面才正常。
 
 在让我们看看`random_axes_target_alignment`，这个函数到底做了什么？
 

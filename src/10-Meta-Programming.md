@@ -1,14 +1,14 @@
 # 10 Meta Programming
 
-*首先，谢谢你能陪我一直读到这里，。*
+_首先，谢谢你能陪我一直读到这里，。_
 
-*现在，你已经对bevy有了更详细的认知，凭借之前的知识，现在你应该可以自己写出一些简单的游戏了。不过如果你细心，那你可能察觉到我漏掉了关于物理引擎的这一部分，我们在本书中不会详细介绍，因为这不属于bevy的组成部分（或许以后我可能会专门再写一本书研究如何从0写一个物理引擎>-<），读者可以查看别的相关资料，我们这里就不再赘述了。*
+_现在，你已经对Bevy有了更详细的认知，凭借之前的知识，现在你应该可以自己写出一些简单的游戏了。不过如果你细心，那你可能察觉到我漏掉了关于物理引擎的这一部分，我们在本书中不会详细介绍，因为这不属于bevy的组成部分（或许以后我可能会专门再写一本书研究如何从0写一个物理引擎>-<），读者可以查看别的相关资料，我们这里就不再赘述了。_
 
-*在这里我们正式进入第二部分，即bevy最复杂最核心的反射与ecs系统，我将会花几个章节的篇幅先把反射讲清楚，然后揭开bevy_reflect与bevy_ecs的核心秘密。*
+_在这里我们正式进入第二部分，即bevy最复杂最核心的反射与ecs系统，我将会花几个章节的篇幅先把反射讲清楚，然后揭开`bevy_reflect`与`bevy_ecs`的核心秘密。_
 
-*让我们把话题拉到更宏大历史进程中，来进一步认识我们平时的工作吧！Bevy 的反射与 ECS 极其复杂，是出了名的难懂，这是因为它在试图解决『图灵机的并发安全困境』与『静态语言缺乏运行时灵活度』这两个大难题。*
+_让我们把话题拉到更宏大历史进程中，来进一步认识我们平时的工作吧！Bevy 的反射与 ECS 极其复杂，是出了名的难懂，这是因为它在试图解决『图灵机的并发安全困境』与『静态语言缺乏运行时灵活度』这两个大难题。_
 
-*而解答这两个难题的钥匙，就是函数式编程与元编程。（以下话题大多数为闲聊话题，非代码部分，如果不想看也可以不看，不过看了之后会帮助你对于编程有一个全新的理解）。*
+_而解答这两个难题的钥匙，就是函数式编程与元编程。（以下话题大多数为闲聊话题，非代码部分，如果不想看也可以不看，不过看了之后会帮助你对于编程有一个全新的理解）。_
 
 ## 10.1 函数式编程
 
@@ -32,7 +32,7 @@
 
 如果这个计划成功，数学将变成一门完美的艺术：所有的定理都不再需要天才的灵光一现，只需要交给一个机械工人去推导符号就可以了。
 
-----
+---
 
 **这三个条件，直接导致了三个伟大的发现。**
 
@@ -176,8 +176,8 @@ let local_data = String::from("重要数据");
 // 加上 move！把 local_data 的所有权彻底剥夺，转移进异步任务内部
 tokio::spawn(async move {
     // 此时这个数据完全属于这个异步任务了，它爱活多久活多久
-    println!("{}", local_data); 
-}); 
+    println!("{}", local_data);
+});
 ```
 
 回到`React`闭包地狱的本质，其根源是同一个变量，外面在变，闭包里拿的是旧的，从而产生了冲突，React创造了`useEffect`。而Rust的`move`机制直接从物理上消灭了这种冲突的可能性。
@@ -256,7 +256,7 @@ let top_users: Vec<String> = users
     .collect::<std::collections::HashSet<_>>()
     .into_iter()
     .take(3)
-    .collect(); 
+    .collect();
 // 哦等等，还要排序？迭代器没有 sort()，又得 collect 出来排，再处理……
 ```
 
@@ -365,10 +365,14 @@ const container = new Map<any, any>();
 
 // 往大Map里塞点原材料
 class ApiService {
-    fetchData() { return "从服务器捞出的核心数据"; }
+  fetchData() {
+    return "从服务器捞出的核心数据";
+  }
 }
 class LoggerService {
-    log(msg: string) { console.log(`[日志]: ${msg}`); }
+  log(msg: string) {
+    console.log(`[日志]: ${msg}`);
+  }
 }
 
 container.set(ApiService, new ApiService());
@@ -380,8 +384,7 @@ TS有个设定，只有被装饰器修饰的类或方法，编译器才会配合
 ```ts
 // 这是一个空壳装饰器，单纯为了告诉 TS 编译器
 function Injectable(): ClassDecorator {
-    return (target) => {
-    };
+  return (target) => {};
 }
 ```
 
@@ -389,27 +392,30 @@ function Injectable(): ClassDecorator {
 
 ```ts
 function resolve<T>(target: new (...args: any[]) => T): T {
-    // 核心反射：向 Reflect 索要这个类的构造函数参数类型图纸
-    // "design:paramtypes" 是TS内置的key，用来获取参数的类型数组
-    const paramTypes: any[] = Reflect.getMetadata("design:paramtypes", target) || [];
+  // 核心反射：向 Reflect 索要这个类的构造函数参数类型图纸
+  // "design:paramtypes" 是TS内置的key，用来获取参数的类型数组
+  const paramTypes: any[] =
+    Reflect.getMetadata("design:paramtypes", target) || [];
 
-    console.log(`[反射自审]: 发现类 ${target.name} 的构造函数需要 ${paramTypes.length} 个参数。`);
-    // 打印出来的 paramTypes 看起来像这样：[ [class ApiService], [class LoggerService] ]
-    paramTypes.forEach((type, index) => {
-        console.log(`           参数 ${index + 1} 的类型是: ${type.name}`);
-    });
+  console.log(
+    `[反射自审]: 发现类 ${target.name} 的构造函数需要 ${paramTypes.length} 个参数。`,
+  );
+  // 打印出来的 paramTypes 看起来像这样：[ [class ApiService], [class LoggerService] ]
+  paramTypes.forEach((type, index) => {
+    console.log(`           参数 ${index + 1} 的类型是: ${type.name}`);
+  });
 
-    // 现在你可以根据类型参数，从刚才的大Map里捞出对应的依赖
-    const dependencies = paramTypes.map(type => {
-        const dependency = container.get(type);
-        if (!dependency) {
-            throw new Error(`找不到依赖的类型: ${type.name}，请先塞进大 Map 中！`);
-        }
-        return dependency;
-    });
+  // 现在你可以根据类型参数，从刚才的大Map里捞出对应的依赖
+  const dependencies = paramTypes.map((type) => {
+    const dependency = container.get(type);
+    if (!dependency) {
+      throw new Error(`找不到依赖的类型: ${type.name}，请先塞进大 Map 中！`);
+    }
+    return dependency;
+  });
 
-    // 把捞出来的参数作为构造函数参数塞进去，返回新实例
-    return new target(...dependencies);
+  // 把捞出来的参数作为构造函数参数塞进去，返回新实例
+  return new target(...dependencies);
 }
 ```
 
@@ -418,17 +424,17 @@ function resolve<T>(target: new (...args: any[]) => T): T {
 ```ts
 @Injectable() // 打上标记，让TS编译器保存参数
 class UserController {
-    // 声明我需要 ApiService 和 LoggerService，参数数量：2
-    constructor(
-        private api: ApiService,
-        private logger: LoggerService
-    ) {}
+  // 声明我需要 ApiService 和 LoggerService，参数数量：2
+  constructor(
+    private api: ApiService,
+    private logger: LoggerService,
+  ) {}
 
-    public handleRequest() {
-        this.logger.log("开始处理用户请求...");
-        const data = this.api.fetchData();
-        console.log(`[控制器响应]: ${data}`);
-    }
+  public handleRequest() {
+    this.logger.log("开始处理用户请求...");
+    const data = this.api.fetchData();
+    console.log(`[控制器响应]: ${data}`);
+  }
 }
 
 // 我们不需要手动 new UserController(new ApiService(), new LoggerService()) 了
@@ -442,7 +448,7 @@ controller.handleRequest();
 
 但是，你发现他的代价了吗？
 
-第一，它是不纯粹的。JS语言本身根本不支持这种类型的反射，我们必须在语言外层加一套特殊的编译器开关（`emitDecoratorMetadata`）并引入一个`reflect-metadata`库。 
+第一，它是不纯粹的。JS语言本身根本不支持这种类型的反射，我们必须在语言外层加一套特殊的编译器开关（`emitDecoratorMetadata`）并引入一个`reflect-metadata`库。
 
 第二，它必须依赖装饰器（`@Injectable`）这个语法。如果程序员忘记在类名上加这行注解，反射机制当场就会变成瞎子，什么参数也捞不出来，在运行时直接导致程序崩溃。
 
@@ -486,7 +492,7 @@ C++天生是没有现代反射和元数据的，但在游戏开发中，对象�
 
 **流派 C：Zig语言的“超级杀招”——`comptime`关键字**
 
- Zig 语言走了一条让所有人惊掉下巴的纯粹路线。不发明宏也不发明外部工具，而是在编译期直接运行正儿八经的Zig代码。这就是Zig被无数人赞扬的超级大招——**`comptime` 关键字**。
+Zig 语言走了一条让所有人惊掉下巴的纯粹路线。不发明宏也不发明外部工具，而是在编译期直接运行正儿八经的Zig代码。这就是Zig被无数人赞扬的超级大招——**`comptime` 关键字**。
 
 在Zig里，你想写一个万能的、支持任何类型的泛型容器，不需要写复杂的泛型语法或宏，你直接在编译期写常规代码。直接把类型当作变量给当作函数的输出给返回出去。
 
@@ -507,7 +513,7 @@ const IntList = List(i32); // 在编译期把 i32 类型传进去，直接生成
 
 **流派 D：现代语言的“隐藏元编程”——泛型**
 
- 泛型在计算机科学的严谨定义下，其实也是“元编程”最基础、最优雅的一种形态。
+泛型在计算机科学的严谨定义下，其实也是“元编程”最基础、最优雅的一种形态。
 
 当你编写`fn swap<T>(a: &mut T, b: &mut T)`这样的函数时，你并没有编写一段具体的机器码。你是在编写“编写代码的逻辑”。所以，泛型本质上就是一个“代码生成器”。编译器替你完成了繁琐的“代码复制粘贴”，这就是最高效、最安全、最易用的元编程。Zig语言其实就是把这种“泛型即元编程”的本质给彻底释放出来，并且把泛型的地位进一步提升了。
 
@@ -645,7 +651,7 @@ const IntList = List(i32); // 在编译期把 i32 类型传进去，直接生成
 
 我们在代码的世界里写下了成千上万行严密的逻辑推导，我们用泛型和控制流卡死了每一种可能。编译通过的那一刻，我们欢呼雀跃，觉得自己创造了真理。但维特根斯坦告诉我们：**你的代码什么也没有说，它只是一场宏大的、在编译期完成的“同义反复”。**喂给编译器的输入，和编译器吐出来的输出，在逻辑的物理天平上，重量是完全相等的。**逻辑没有创造任何新东西**，它只是用一种绝对严密的符号游戏，保证了“输入”到“输出”的等价交换。逻辑的本质，就是一场绝对不会出错的、巨大的符号变换。
 
- 程序员们每天打交道的代码（`if-else`、变量名、类名），本质上就是这套玩了三百年的“符号脱水游戏”。用符号把沉重的现实业务脱水成轻量级的代码，在计算机里疯狂运算。
+程序员们每天打交道的代码（`if-else`、变量名、类名），本质上就是这套玩了三百年的“符号脱水游戏”。用符号把沉重的现实业务脱水成轻量级的代码，在计算机里疯狂运算。
 
 ### 10.3.4 超越编程
 
