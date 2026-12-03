@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>第 9 章：3D动画 - Bevy游戏引擎指南</title>
+        <title>第 9 章：3D 动画 - Bevy游戏引擎指南</title>
 
 
         <!-- Custom HTML head -->
@@ -15,8 +15,8 @@
         <link rel="icon" href="favicon-de23e50b.svg">
         <link rel="shortcut icon" href="favicon-8114d1fc.png">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
-        <link rel="stylesheet" href="css/general-2459343d.css">
-        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
         <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
 
         <!-- Fonts -->
@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-f380a98b.js";
+            window.path_to_searchindex_js = "searchindex-d107ea85.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-43a06fac.js"></script>
+        <script src="toc-6fd14de4.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -417,10 +417,10 @@ commands
 <h3 id="921-骨骼与动画"><a class="header" href="#921-骨骼与动画">9.2.1 骨骼与动画</a></h3>
 <p>要理解为什么需要动画图，就必须理解，模型在建模软件中的骨骼动画是如何存在的。</p>
 <p>简而言之，如下图所示，骨架被外部模型表面包围，而模型的表面由顶点与三角形或四边形构成。骨架中的每一根骨骼都会影响皮肤的形状和位置。</p>
-<p><img src="./image/chapter9/1.png" alt=""></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./image/chapter9/1.png" alt=""><span class="img-wrapper"><img src="./image/chapter9/1.png" alt=""></span></label></p>
 <p>骨架本身就是一个树状层级结构，每根骨骼都有一个相对父节点的位置、旋转和缩放（第六章中我们详细讨论过这些变换）。要给模型加入动画，就需要在时间轴的关键节点打上<strong>关键帧</strong>。Blender 会使用函数曲线在关键帧之间进行自动插值。这些针对同一套骨骼的所有的关键帧和时间曲线组合在一起，在 Blender 中被称为一个 Action（动作）。</p>
 <p>除此之外，为了让外部的模型顶点和三角形能够跟随骨架的变换而变化，网格的每个顶点都会绑定到一到多根骨骼上，并赋予 0 到 1 之间的权重。当骨骼移动时，顶点会根据权重按比例跟随移动。这些骨架顶点和周围网格顶点组成的关系叫做<strong>蒙皮(Skin)</strong>。</p>
-<p><img src="./image/chapter9/2.jpeg" alt=""></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./image/chapter9/2.jpeg" alt=""><span class="img-wrapper"><img src="./image/chapter9/2.jpeg" alt=""></span></label></p>
 <p>对于 gltf 格式来说，骨骼本质上就是一个普通的 <code>Node</code>，<strong>Node</strong> 是一个纯粹的空间节点，它有层级关系（父子关系），并记录了自己的平移, 旋转, 缩放。例如他看起来可能是这样。</p>
 <pre><code class="language-json">"nodes": [
   { "name": "Hips", "children": [ 1 ], "translation": [0, 1, 0] },     // Index 0: 髋关节（根节点）
@@ -632,11 +632,11 @@ fn sync_weights(mut query: Query&lt;(&amp;mut AnimationPlayer, &amp;ExampleAnima
 
         <script src="elasticlunr-ef4e11c1.min.js"></script>
         <script src="mark-09e88c2c.min.js"></script>
-        <script src="searcher-c2a407aa.js"></script>
+        <script src="searcher-09f2665d.js"></script>
 
         <script src="clipboard-1626706a.min.js"></script>
         <script src="highlight-abc7f01d.js"></script>
-        <script src="book-a0b12cfe.js"></script>
+        <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
 

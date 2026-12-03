@@ -15,8 +15,8 @@
         <link rel="icon" href="favicon-de23e50b.svg">
         <link rel="shortcut icon" href="favicon-8114d1fc.png">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
-        <link rel="stylesheet" href="css/general-2459343d.css">
-        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
         <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
 
         <!-- Fonts -->
@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-f380a98b.js";
+            window.path_to_searchindex_js = "searchindex-d107ea85.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-43a06fac.js"></script>
+        <script src="toc-6fd14de4.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -432,7 +432,7 @@
 <p>那么？我们怎么知道实体在世界坐标系中的坐标呢？Bevy为我们提供了一个<code>GlobalTransform</code>组件，当你在实体上插入<code>Transfrom</code>时，这个组件也会被同时插入。不过一般而言，你不能直接修改实体的<code>GlobalTransform</code>，这是由bevy维护的一个内部的坐标状态，通过更改组件的<code>Transfrom</code>，Bevy会自动更新<code>GlobalTransform</code>。</p>
 <p>终于说完了这些枯燥的理论知识。还是让我们来看看我们的代码到底应该是怎么工作的吧！这里我们以bevy的最复杂的<code>Transfrom</code><a href="https://github.com/bevyengine/bevy/blob/main/examples/transforms/align.rs">例子</a>为例来讲解，至于其他的平移和缩放，相信聪明的你能从其他简单的bevy官方仓库的例子里一下子就看懂。</p>
 <p>这个比较复杂的例子的名字叫做align，运行<code>cargo run --example align</code>，可以发现例子做了一件很简单的事情：当我们按下R随机生成一个旋转轴，按下T时将飞船对齐到旋转轴。</p>
-<p><img src="./image/chapter6/1.png" alt="1"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./image/chapter6/1.png" alt="1"><span class="img-wrapper"><img src="./image/chapter6/1.png" alt="1"></span></label></p>
 <p>让我们来看看代码都写了些什么？首先，例子里定义了这些组件，这些组件都非常的简单，只有一些需要额外的特殊说明。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -665,11 +665,11 @@ if keyboard.just_pressed(KeyCode::KeyT) {
 
         <script src="elasticlunr-ef4e11c1.min.js"></script>
         <script src="mark-09e88c2c.min.js"></script>
-        <script src="searcher-c2a407aa.js"></script>
+        <script src="searcher-09f2665d.js"></script>
 
         <script src="clipboard-1626706a.min.js"></script>
         <script src="highlight-abc7f01d.js"></script>
-        <script src="book-a0b12cfe.js"></script>
+        <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
 

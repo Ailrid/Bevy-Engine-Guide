@@ -15,8 +15,8 @@
         <link rel="icon" href="favicon-de23e50b.svg">
         <link rel="shortcut icon" href="favicon-8114d1fc.png">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
-        <link rel="stylesheet" href="css/general-2459343d.css">
-        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
         <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
 
         <!-- Fonts -->
@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-f380a98b.js";
+            window.path_to_searchindex_js = "searchindex-d107ea85.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-43a06fac.js"></script>
+        <script src="toc-6fd14de4.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -216,7 +216,7 @@
 }
 <span class="boring">}</span></code></pre>
 <p>这两个参数是两个角度，范围应该在0～90度之间，且<code>inner_angle</code>应当小于<code>outer_angle</code>，这两个参数看起来就像下面这样。<code>outer_angle</code>指定了聚光灯的范围，而位于<code>inner_angle</code>和<code>outer_angle</code>之间的光强度将会逐渐减小来呈现一种边缘的光更弱的效果。</p>
-<p><img src="./image/chapter8/1.png" alt=""></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./image/chapter8/1.png" alt=""><span class="img-wrapper"><img src="./image/chapter8/1.png" alt=""></span></label></p>
 <p>要使用<code>SpotLight</code>光指定<code>SpotLight</code>是不够的，我们还必须指定他的<code>Position</code>和<code>Direction</code>才行，但是定义中并没有提供我们相关的设置，我们要怎么办呢？当然，使用<code>Transform</code>即可。因此想要使用聚光灯，就要像下面这样，利用<code>Transform</code>组件来指定原点和方向。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -387,7 +387,7 @@
 <h3 id="822-gltf元数据"><a class="header" href="#822-gltf元数据">8.2.2 glTF元数据</a></h3>
 <p>如果只有下标，那么谁也不知道我们加载出来的一个<code>Scene</code>下面的每个<code>Mesh</code>到底是什么了。因此必然存在一些元数据(描述数据的数据)来描述这些<code>Mesh</code>。这些元数据一般分为两类，一类是glTF自带元数据，一类是建模师在建模时插入的元数据。</p>
 <p>对于前者，我们经常会用到的是<code>GltfMeshName</code>和<code>GltfMaterialName</code>。在Blender里这些就是<code>Data</code> 属性面板里的名字和 <code>Material</code>属性面板里的名字。顾名思义，这两个元数据组件会被 Bevy自动插入到读取的<code>Mesh3d</code>和<code>MeshMaterial3d&lt;StandardMaterial&gt;</code>对应的组件上，不需要你手动操作。</p>
-<p><img src="./image/chapter8/2.png" alt=""></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./image/chapter8/2.png" alt=""><span class="img-wrapper"><img src="./image/chapter8/2.png" alt=""></span></label></p>
 <p>例如，一个Cube的glTF描述可能如下：</p>
 <pre><code class="language-json">{
   "asset": {
@@ -501,7 +501,7 @@ fn find_top_material_and_mesh(
 </table>
 </div>
 <p>在Blender里，你可以这样去插入这些<code>extras</code>，比如材质的自定义属性如下。</p>
-<p><img src="./image/chapter8/3.png" alt=""></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./image/chapter8/3.png" alt=""><span class="img-wrapper"><img src="./image/chapter8/3.png" alt=""></span></label></p>
 <p>在使用这自定义属性的时候，要特别注意应当用Option来进行Query，因为这些数据很有可能并不存在。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -595,7 +595,7 @@ fn move_scene_entities(
 }
 <span class="boring">}</span></code></pre>
 <p>运行这些代码，可以发现他们的效果如下所示。因为每个子实体都有自己独立的<code>transform</code>，所以最终的效果会让模型的每个部分错位平移。这正是我们在第六章里多次提到的！<strong>子实体的transform是相对于父实体的。</strong></p>
-<p><img src="./image/chapter8/4.png" alt="image-20260106114325464"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./image/chapter8/4.png" alt="image-20260106114325464"><span class="img-wrapper"><img src="./image/chapter8/4.png" alt="image-20260106114325464"></span></label></p>
 <hr>
 <p>现在，让我们再重新回顾一下本小节。本小节的内容相当重要，当我们从glb文件中加载一个Scene的时候，我们获得的是一簇实体，而不是一个单一的实体，因此我们只使用了<code>SceneRoot</code>组件来挂载根，像这样加载glb模型。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -809,7 +809,7 @@ fn main() {
     WireframeTopology::Quads,// 线框形状
 ));
 <span class="boring">}</span></code></pre>
-<p><img src="./image/chapter8/5.png" alt="image-20260106114325464"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./image/chapter8/5.png" alt="image-20260106114325464"><span class="img-wrapper"><img src="./image/chapter8/5.png" alt="image-20260106114325464"></span></label></p>
 <p>除了看起来很酷（很有黑客帝国的科技感）之外，线框模式在 3D 开发中有两个核心作用：</p>
 <ul>
 <li><strong>检查拓扑结构</strong>：你可以直观地看到模型是否过于精细（面数爆炸），或者是否存在法线反转导致的破面。</li>
@@ -860,11 +860,11 @@ fn main() {
 
         <script src="elasticlunr-ef4e11c1.min.js"></script>
         <script src="mark-09e88c2c.min.js"></script>
-        <script src="searcher-c2a407aa.js"></script>
+        <script src="searcher-09f2665d.js"></script>
 
         <script src="clipboard-1626706a.min.js"></script>
         <script src="highlight-abc7f01d.js"></script>
-        <script src="book-a0b12cfe.js"></script>
+        <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
 

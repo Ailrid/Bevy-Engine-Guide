@@ -16,8 +16,8 @@
         <link rel="icon" href="favicon-de23e50b.svg">
         <link rel="shortcut icon" href="favicon-8114d1fc.png">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
-        <link rel="stylesheet" href="css/general-2459343d.css">
-        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
         <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
 
         <!-- Fonts -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-f380a98b.js";
+            window.path_to_searchindex_js = "searchindex-d107ea85.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-43a06fac.js"></script>
+        <script src="toc-6fd14de4.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -674,7 +674,7 @@ fn load_pointcloud(
 <p>在计算机图形学中，存在着两种投影方式，正交投影(Orthographic pro)和透视投影(Perspective projection)，他们的示意如下图所示其中<code>Camera2d</code>默认采用正交投影，<code>Camera3d</code>则是透视投影。</p>
 <p>正交投影是一种平行投影，读者可以想想将一个三维空间沿着视线轴压扁成二维平面。其重要的特点是投影之后物体的大小能够精确反应在三维空间的大小，但是丧失了物体之间的深度关系，在2D游戏或者工程制图中往往最常用。</p>
 <p>透视投影则是根据严格的透视与几何关系来进行投影的，投影后的结果和人眼观察三维空间所得到的结果相同。其重要的特点是符合近大远小的透视特征，图形具备立体感，在3D游戏中是最常用的投影。</p>
-<p><img src="image/chapter1/4.png" alt="4"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="image/chapter1/4.png" alt="4"><span class="img-wrapper"><img src="image/chapter1/4.png" alt="4"></span></label></p>
 <p>说完了投影，我们再来说说Bevy中的坐标系。在Bevy中的世界坐标系是一个空间右手坐标系，且Z轴从屏幕指向外部，Y轴从屏幕底部指向顶部，其原点默认处于屏幕的中心。这说明，对于<code>Camera2d</code>来说，Z轴的大小决定了相机的远近，也决定了画面的大小。而画面则是一副标准的右手平面直角坐标系。</p>
 <blockquote class="blockquote-tag blockquote-tag-note">
 <p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p>
@@ -2617,7 +2617,7 @@ commands.spawn(sprite);
 ));
 <span class="boring">}</span></code></pre>
 <p>下面是bevy示例sprite_scale中，每种缩放模式的效果。</p>
-<p><img src="image/chapter5/1.png" alt="1"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="image/chapter5/1.png" alt="1"><span class="img-wrapper"><img src="image/chapter5/1.png" alt="1"></span></label></p>
 <h3 id="552-sprite-slice"><a class="header" href="#552-sprite-slice">5.5.2 sprite slice</a></h3>
 <p>要在加载时对图像进行切片，我们可以在加载时将其指定为<code>SpriteImageMode::Sliced</code>，其中的<code>TextureSlicer</code>类型如下。<code>sliced</code>是一种九宫格切片技术，关于该技术的详细介绍读者可以查看<a href="https://en.wikipedia.org/wiki/9-slice_scaling">百科</a>。简而言之，这是一直特殊的缩放技术，能够在缩放时尽可能合理保持图像的纹理。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -2670,7 +2670,7 @@ pub struct BorderRect {
     },
 ));
 <span class="boring">}</span></code></pre>
-<p><img src="image/chapter5/2.png" alt="2"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="image/chapter5/2.png" alt="2"><span class="img-wrapper"><img src="image/chapter5/2.png" alt="2"></span></label></p>
 <h3 id="553-sprite-tile"><a class="header" href="#553-sprite-tile">5.5.3 sprite tile</a></h3>
 <p>要在加载时对图像进行重复，例如我们可以利用小块纹理进行重复来得到整块区域的北京，我们可以在加载时将其指定为<code>SpriteImageMode::Tiled</code>，相比前两种，这种方式使用起来则轻松得多。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -2694,10 +2694,10 @@ pub struct BorderRect {
     ..default()
 });
 <span class="boring">}</span></code></pre>
-<p><img src="image/chapter5/3.png" alt="3"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="image/chapter5/3.png" alt="3"><span class="img-wrapper"><img src="image/chapter5/3.png" alt="3"></span></label></p>
 <h3 id="554-sprite-animations"><a class="header" href="#554-sprite-animations">5.5.4 sprite animations</a></h3>
 <p>加载完了图像之后，我们还需要给每个角色设定动画，如果只是看到人物单纯的平移那可不是我们想要的。对于2D图像来说，我们最常用的就是下面这种方式，其中每一副图像指定了角色动画的一帧，我们要做的就是不断重复这些图像来产生动画。</p>
-<p><img src="image/chapter5/4.png" alt="4"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="image/chapter5/4.png" alt="4"><span class="img-wrapper"><img src="image/chapter5/4.png" alt="4"></span></label></p>
 <p>要加载这样的精灵，我们需要结合<code>texture_atlas</code>参数来指定动画每一帧的读取方式，该参数的定义如下。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -3162,7 +3162,7 @@ fn create_texture_atlas(
 <p>那么？我们怎么知道实体在世界坐标系中的坐标呢？Bevy为我们提供了一个<code>GlobalTransform</code>组件，当你在实体上插入<code>Transfrom</code>时，这个组件也会被同时插入。不过一般而言，你不能直接修改实体的<code>GlobalTransform</code>，这是由bevy维护的一个内部的坐标状态，通过更改组件的<code>Transfrom</code>，Bevy会自动更新<code>GlobalTransform</code>。</p>
 <p>终于说完了这些枯燥的理论知识。还是让我们来看看我们的代码到底应该是怎么工作的吧！这里我们以bevy的最复杂的<code>Transfrom</code><a href="https://github.com/bevyengine/bevy/blob/main/examples/transforms/align.rs">例子</a>为例来讲解，至于其他的平移和缩放，相信聪明的你能从其他简单的bevy官方仓库的例子里一下子就看懂。</p>
 <p>这个比较复杂的例子的名字叫做align，运行<code>cargo run --example align</code>，可以发现例子做了一件很简单的事情：当我们按下R随机生成一个旋转轴，按下T时将飞船对齐到旋转轴。</p>
-<p><img src="image/chapter6/1.png" alt="1"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="image/chapter6/1.png" alt="1"><span class="img-wrapper"><img src="image/chapter6/1.png" alt="1"></span></label></p>
 <p>让我们来看看代码都写了些什么？首先，例子里定义了这些组件，这些组件都非常的简单，只有一些需要额外的特殊说明。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -3926,7 +3926,7 @@ pub struct FreeCamera {
 }
 <span class="boring">}</span></code></pre>
 <p>这两个参数是两个角度，范围应该在0～90度之间，且<code>inner_angle</code>应当小于<code>outer_angle</code>，这两个参数看起来就像下面这样。<code>outer_angle</code>指定了聚光灯的范围，而位于<code>inner_angle</code>和<code>outer_angle</code>之间的光强度将会逐渐减小来呈现一种边缘的光更弱的效果。</p>
-<p><img src="image/chapter8/1.png" alt=""></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="image/chapter8/1.png" alt=""><span class="img-wrapper"><img src="image/chapter8/1.png" alt=""></span></label></p>
 <p>要使用<code>SpotLight</code>光指定<code>SpotLight</code>是不够的，我们还必须指定他的<code>Position</code>和<code>Direction</code>才行，但是定义中并没有提供我们相关的设置，我们要怎么办呢？当然，使用<code>Transform</code>即可。因此想要使用聚光灯，就要像下面这样，利用<code>Transform</code>组件来指定原点和方向。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -4097,7 +4097,7 @@ pub struct FreeCamera {
 <h3 id="822-gltf元数据"><a class="header" href="#822-gltf元数据">8.2.2 glTF元数据</a></h3>
 <p>如果只有下标，那么谁也不知道我们加载出来的一个<code>Scene</code>下面的每个<code>Mesh</code>到底是什么了。因此必然存在一些元数据(描述数据的数据)来描述这些<code>Mesh</code>。这些元数据一般分为两类，一类是glTF自带元数据，一类是建模师在建模时插入的元数据。</p>
 <p>对于前者，我们经常会用到的是<code>GltfMeshName</code>和<code>GltfMaterialName</code>。在Blender里这些就是<code>Data</code> 属性面板里的名字和 <code>Material</code>属性面板里的名字。顾名思义，这两个元数据组件会被 Bevy自动插入到读取的<code>Mesh3d</code>和<code>MeshMaterial3d&lt;StandardMaterial&gt;</code>对应的组件上，不需要你手动操作。</p>
-<p><img src="image/chapter8/2.png" alt=""></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="image/chapter8/2.png" alt=""><span class="img-wrapper"><img src="image/chapter8/2.png" alt=""></span></label></p>
 <p>例如，一个Cube的glTF描述可能如下：</p>
 <pre><code class="language-json">{
   "asset": {
@@ -4211,7 +4211,7 @@ fn find_top_material_and_mesh(
 </table>
 </div>
 <p>在Blender里，你可以这样去插入这些<code>extras</code>，比如材质的自定义属性如下。</p>
-<p><img src="image/chapter8/3.png" alt=""></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="image/chapter8/3.png" alt=""><span class="img-wrapper"><img src="image/chapter8/3.png" alt=""></span></label></p>
 <p>在使用这自定义属性的时候，要特别注意应当用Option来进行Query，因为这些数据很有可能并不存在。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -4305,7 +4305,7 @@ fn move_scene_entities(
 }
 <span class="boring">}</span></code></pre>
 <p>运行这些代码，可以发现他们的效果如下所示。因为每个子实体都有自己独立的<code>transform</code>，所以最终的效果会让模型的每个部分错位平移。这正是我们在第六章里多次提到的！<strong>子实体的transform是相对于父实体的。</strong></p>
-<p><img src="image/chapter8/4.png" alt="image-20260106114325464"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="image/chapter8/4.png" alt="image-20260106114325464"><span class="img-wrapper"><img src="image/chapter8/4.png" alt="image-20260106114325464"></span></label></p>
 <hr>
 <p>现在，让我们再重新回顾一下本小节。本小节的内容相当重要，当我们从glb文件中加载一个Scene的时候，我们获得的是一簇实体，而不是一个单一的实体，因此我们只使用了<code>SceneRoot</code>组件来挂载根，像这样加载glb模型。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -4519,7 +4519,7 @@ fn main() {
     WireframeTopology::Quads,// 线框形状
 ));
 <span class="boring">}</span></code></pre>
-<p><img src="image/chapter8/5.png" alt="image-20260106114325464"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="image/chapter8/5.png" alt="image-20260106114325464"><span class="img-wrapper"><img src="image/chapter8/5.png" alt="image-20260106114325464"></span></label></p>
 <p>除了看起来很酷（很有黑客帝国的科技感）之外，线框模式在 3D 开发中有两个核心作用：</p>
 <ul>
 <li><strong>检查拓扑结构</strong>：你可以直观地看到模型是否过于精细（面数爆炸），或者是否存在法线反转导致的破面。</li>
@@ -4768,10 +4768,10 @@ commands
 <h3 id="921-骨骼与动画"><a class="header" href="#921-骨骼与动画">9.2.1 骨骼与动画</a></h3>
 <p>要理解为什么需要动画图，就必须理解，模型在建模软件中的骨骼动画是如何存在的。</p>
 <p>简而言之，如下图所示，骨架被外部模型表面包围，而模型的表面由顶点与三角形或四边形构成。骨架中的每一根骨骼都会影响皮肤的形状和位置。</p>
-<p><img src="image/chapter9/1.png" alt=""></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="image/chapter9/1.png" alt=""><span class="img-wrapper"><img src="image/chapter9/1.png" alt=""></span></label></p>
 <p>骨架本身就是一个树状层级结构，每根骨骼都有一个相对父节点的位置、旋转和缩放（第六章中我们详细讨论过这些变换）。要给模型加入动画，就需要在时间轴的关键节点打上<strong>关键帧</strong>。Blender 会使用函数曲线在关键帧之间进行自动插值。这些针对同一套骨骼的所有的关键帧和时间曲线组合在一起，在 Blender 中被称为一个 Action（动作）。</p>
 <p>除此之外，为了让外部的模型顶点和三角形能够跟随骨架的变换而变化，网格的每个顶点都会绑定到一到多根骨骼上，并赋予 0 到 1 之间的权重。当骨骼移动时，顶点会根据权重按比例跟随移动。这些骨架顶点和周围网格顶点组成的关系叫做<strong>蒙皮(Skin)</strong>。</p>
-<p><img src="image/chapter9/2.jpeg" alt=""></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="image/chapter9/2.jpeg" alt=""><span class="img-wrapper"><img src="image/chapter9/2.jpeg" alt=""></span></label></p>
 <p>对于 gltf 格式来说，骨骼本质上就是一个普通的 <code>Node</code>，<strong>Node</strong> 是一个纯粹的空间节点，它有层级关系（父子关系），并记录了自己的平移, 旋转, 缩放。例如他看起来可能是这样。</p>
 <pre><code class="language-json">"nodes": [
   { "name": "Hips", "children": [ 1 ], "translation": [0, 1, 0] },     // Index 0: 髋关节（根节点）
@@ -6809,6 +6809,18 @@ where
 <p>回过头来，我们花了整整一章，用 <code>http</code> 框架做例子，从 <code>Handler&lt;S&gt;</code> 一路推到 <code>Handler&lt;(M, T1, ..., Tn), S&gt;</code>。你可能觉得这是在讲别人的故事，毕竟这本书要讲的是 <code>Bevy</code>。</p>
 <p>但其实我们刚刚推导出来的，不是<code>axum</code> 的一个技巧，而是 Rust 里做<strong>变长参数 + 泛型注入</strong>的标准解法。<code>Bevy</code> 的 <code>bevy_ecs</code> 用的是同一个骨架，因此在这里我才将这另一种形式的反射补充在这里。</p>
 <p>至此，我们已经自上而下的讲完了我们所需要的所有工具，在之后，我们将自下而上的开始分析<code>bevy_reflect</code>和<code>bevy_ecs</code>的核心实现，这将会花费相当多的篇幅，但是相信我，能看到这里你已经拥有这样的能力了。</p>
+<div style="break-before: page; page-break-before: always;"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+<h1 id="14-bevy-reflect-derive"><a class="header" href="#14-bevy-reflect-derive">14 Bevy Reflect Derive</a></h1>
+<h2 id="141--partialreflect"><a class="header" href="#141--partialreflect">14.1  PartialReflect</a></h2>
+<p>// TODO</p>
+<h2 id="142-derivereflect"><a class="header" href="#142-derivereflect">14.2 derive(Reflect)</a></h2>
+<p>// TODO</p>
+<h2 id="143-reflectmeta"><a class="header" href="#143-reflectmeta">14.3 ReflectMeta</a></h2>
+<p>// TODO</p>
+<h2 id="144-reflectstruct"><a class="header" href="#144-reflectstruct">14.4 ReflectStruct</a></h2>
+<p>// TODO</p>
+<h2 id="145-reflectenum"><a class="header" href="#145-reflectenum">14.5 ReflectEnum</a></h2>
+<p>// TODO</p>
 
                     </main>
 
@@ -6842,11 +6854,11 @@ where
 
         <script src="elasticlunr-ef4e11c1.min.js"></script>
         <script src="mark-09e88c2c.min.js"></script>
-        <script src="searcher-c2a407aa.js"></script>
+        <script src="searcher-09f2665d.js"></script>
 
         <script src="clipboard-1626706a.min.js"></script>
         <script src="highlight-abc7f01d.js"></script>
-        <script src="book-a0b12cfe.js"></script>
+        <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
 

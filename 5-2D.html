@@ -15,8 +15,8 @@
         <link rel="icon" href="favicon-de23e50b.svg">
         <link rel="shortcut icon" href="favicon-8114d1fc.png">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
-        <link rel="stylesheet" href="css/general-2459343d.css">
-        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
         <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
 
         <!-- Fonts -->
@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-f380a98b.js";
+            window.path_to_searchindex_js = "searchindex-d107ea85.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-43a06fac.js"></script>
+        <script src="toc-6fd14de4.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -459,7 +459,7 @@ commands.spawn(sprite);
 ));
 <span class="boring">}</span></code></pre>
 <p>下面是bevy示例sprite_scale中，每种缩放模式的效果。</p>
-<p><img src="./image/chapter5/1.png" alt="1"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./image/chapter5/1.png" alt="1"><span class="img-wrapper"><img src="./image/chapter5/1.png" alt="1"></span></label></p>
 <h3 id="552-sprite-slice"><a class="header" href="#552-sprite-slice">5.5.2 sprite slice</a></h3>
 <p>要在加载时对图像进行切片，我们可以在加载时将其指定为<code>SpriteImageMode::Sliced</code>，其中的<code>TextureSlicer</code>类型如下。<code>sliced</code>是一种九宫格切片技术，关于该技术的详细介绍读者可以查看<a href="https://en.wikipedia.org/wiki/9-slice_scaling">百科</a>。简而言之，这是一直特殊的缩放技术，能够在缩放时尽可能合理保持图像的纹理。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -512,7 +512,7 @@ pub struct BorderRect {
     },
 ));
 <span class="boring">}</span></code></pre>
-<p><img src="./image/chapter5/2.png" alt="2"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./image/chapter5/2.png" alt="2"><span class="img-wrapper"><img src="./image/chapter5/2.png" alt="2"></span></label></p>
 <h3 id="553-sprite-tile"><a class="header" href="#553-sprite-tile">5.5.3 sprite tile</a></h3>
 <p>要在加载时对图像进行重复，例如我们可以利用小块纹理进行重复来得到整块区域的北京，我们可以在加载时将其指定为<code>SpriteImageMode::Tiled</code>，相比前两种，这种方式使用起来则轻松得多。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -536,10 +536,10 @@ pub struct BorderRect {
     ..default()
 });
 <span class="boring">}</span></code></pre>
-<p><img src="./image/chapter5/3.png" alt="3"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./image/chapter5/3.png" alt="3"><span class="img-wrapper"><img src="./image/chapter5/3.png" alt="3"></span></label></p>
 <h3 id="554-sprite-animations"><a class="header" href="#554-sprite-animations">5.5.4 sprite animations</a></h3>
 <p>加载完了图像之后，我们还需要给每个角色设定动画，如果只是看到人物单纯的平移那可不是我们想要的。对于2D图像来说，我们最常用的就是下面这种方式，其中每一副图像指定了角色动画的一帧，我们要做的就是不断重复这些图像来产生动画。</p>
-<p><img src="./image/chapter5/4.png" alt="4"></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="./image/chapter5/4.png" alt="4"><span class="img-wrapper"><img src="./image/chapter5/4.png" alt="4"></span></label></p>
 <p>要加载这样的精灵，我们需要结合<code>texture_atlas</code>参数来指定动画每一帧的读取方式，该参数的定义如下。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -791,11 +791,11 @@ fn create_texture_atlas(
 
         <script src="elasticlunr-ef4e11c1.min.js"></script>
         <script src="mark-09e88c2c.min.js"></script>
-        <script src="searcher-c2a407aa.js"></script>
+        <script src="searcher-09f2665d.js"></script>
 
         <script src="clipboard-1626706a.min.js"></script>
         <script src="highlight-abc7f01d.js"></script>
-        <script src="book-a0b12cfe.js"></script>
+        <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
 
