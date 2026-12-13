@@ -245,7 +245,8 @@ pub fn from_input(
     }
     // 第二步：生成ReflectMeta的type_path字段
     match (&mut custom_path, custom_type_name) {
-        // 把type_name的标识符注册到type_path代表的命名空间里
+        // 把type_name拼到custom_path里，让custom_path变成完整的路径
+        // 例如my_game::components + Healt = my_game::components::Healt
         // 顺便检查一下，不能只有type_name而没有type_path，否则bevy将不知道去哪儿查找
     }
     let type_path = ReflectTypePath::Internal {
@@ -329,6 +330,7 @@ pub(crate) enum ReflectImplSource {
 那么，前两种方法有什么区别呢？仔细看上面的代码我们就可以得出结论，使用`impl_reflect!`的时候，必须指定`#[type_path = "..."]`，多了这一项检查而已。
 
 ```rust
+use bevy::prelude::Vec3;
 impl_reflect!(
     #[reflect(PartialEq, Serialize, Deserialize, Default)]
     #[type_path = "bevy::prelude"]
@@ -342,8 +344,6 @@ impl_reflect!(
 
 因此，当我们写这样的代码时，实际上这是在告诉bevy_reflect，**去为`bevy::prelude::Vec3`这个外部的结构体实现反射，并且这个结构体的样子是我定义的这个样。**而不再是给我定义的这个`Vec3`去实现反射。
 
-> [!NOTE]
->
-> 有意思的，如果硬把`impl_reflect!`改成`derive(Reflect)`好像也可以正常工作，就源码来看，二者的区别似乎只是在于多了一个断言检查而已？
->
-> 这样看来`impl_reflect!`这种形式更多在于提醒读代码的人，这里的反射并非为内部的结构体定义。
+为什么会这样？
+
+因为`impl_reflect!`是一个函数式宏，他会吃掉`struct Vec3`的定义，但是`match_reflect_impls`里并没有重新把这个定义输出回去。当编译器重新找定义时，就会去找`bevy::prelude::Vec3`了。

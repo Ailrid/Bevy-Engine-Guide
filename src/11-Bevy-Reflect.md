@@ -764,7 +764,9 @@ assert_eq!(value.health(), 50);
 ```rust
 
 #[derive(Reflect, PartialEq, Debug)]
-#[type_path = "my_crate"] // 可以为结构体添加一个type_path，这是bevy_reflect添加的额外的路径信息，类似于命名空间
+#[type_path = "my_crate"] 
+// 可以为结构体添加一个type_path，这是bevy_reflect添加的额外的路径信息，类似于命名空间，默认情况下，他就是当前crate的名字
+// 同样还有一个#[type_name]属性，默认情况下这是结构体的名字即MyStruct
 struct MyStruct {
   value: i32
 }
@@ -999,7 +1001,7 @@ for (idx, field) in my_struct.iter_fields().enumerate(){
 struct MyStruct {
   value: i32
 }
-
+c
 let mut registry = TypeRegistry::default();
 registry.register::<MyStruct>();
 
