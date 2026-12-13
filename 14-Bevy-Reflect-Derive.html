@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d107ea85.js";
+            window.path_to_searchindex_js = "searchindex-da8038d6.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-6fd14de4.js"></script>
@@ -176,16 +176,323 @@
                     <main>
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="14-bevy-reflect-derive"><a class="header" href="#14-bevy-reflect-derive">14 Bevy Reflect Derive</a></h1>
-<h2 id="141--partialreflect"><a class="header" href="#141--partialreflect">14.1  PartialReflect</a></h2>
-<p>// TODO</p>
-<h2 id="142-derivereflect"><a class="header" href="#142-derivereflect">14.2 derive(Reflect)</a></h2>
-<p>// TODO</p>
-<h2 id="143-reflectmeta"><a class="header" href="#143-reflectmeta">14.3 ReflectMeta</a></h2>
-<p>// TODO</p>
-<h2 id="144-reflectstruct"><a class="header" href="#144-reflectstruct">14.4 ReflectStruct</a></h2>
-<p>// TODO</p>
-<h2 id="145-reflectenum"><a class="header" href="#145-reflectenum">14.5 ReflectEnum</a></h2>
-<p>// TODO</p>
+<blockquote class="blockquote-tag blockquote-tag-important">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p>
+<p>在阅读本章之前，务必复习第11章。</p>
+</blockquote>
+<h2 id="141-derivereflect"><a class="header" href="#141-derivereflect">14.1 derive(Reflect)</a></h2>
+<p>让我们正式来看看，<code>derive(Reflect)</code>这个过程宏到底做了些什么吧。</p>
+<p>点开过程宏的实现，我们可以看到他只有这些代码，这个过程宏还接受三个特殊的属性，关于这些属性究竟都可以配置些什么选项，我们在前面第11章中提到过一些，至于其他的，读者可以查看<a href="https://docs.rs/bevy_reflect/latest/bevy_reflect/derive.Reflect.html">文档</a>，这里就不再一一赘述了。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[proc_macro_derive(Reflect, attributes(reflect, type_path, type_name))]
+pub fn derive_reflect(input: TokenStream) -&gt; TokenStream {
+    let ast = parse_macro_input!(input as DeriveInput);
+    match_reflect_impls(ast, ReflectImplSource::DeriveLocalType)
+}
+<span class="boring">}</span></code></pre>
+<p>还记得我们说， <code>parse_macro_input!</code>是一个来自syn的宏，负责把<code>TokenStream</code>转换为一个<code>DeriveInput</code>。这里再帮读者简要回顾一下。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub struct DeriveInput {
+    pub attrs: Vec&lt;Attribute&gt;, // 附加在数据上的属性、文档等
+    pub vis: Visibility, // 标识可见性，是pub 还是pub(crate)还是私有
+    pub ident: Ident, // 标识符名字
+    pub generics: Generics, // 泛型信息
+    pub data: Data, // 主要数据，包含结构体/枚举/字段信息，
+}
+
+pub enum Data {
+    Struct(DataStruct),
+    Enum(DataEnum),
+    Union(DataUnion),
+}
+<span class="boring">}</span></code></pre>
+<p>让我们再来看看<code>match_reflect_impls</code>这个函数，这里的信息量有些多，让我们一点一点来研究一下这个主要的函数是如何工作的。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn match_reflect_impls(ast: DeriveInput, source: ReflectImplSource) -&gt; TokenStream {
+    /// 第一个match块
+    let derive_data = match ReflectDerive::from_input(
+        &amp;ast,
+        ReflectProvenance {
+            source,
+            trait_: ReflectTraitToImpl::Reflect,
+        },
+    ) {
+        Ok(data) =&gt; data,
+        Err(err) =&gt; return err.into_compile_error().into(),
+    };
+
+    let assertions = impls::impl_assertions(&amp;derive_data);
+    
+	/// 第二个match块
+    let (reflect_impls, from_reflect_impl) = match derive_data {
+        ReflectDerive::Struct(struct_data) | ReflectDerive::UnitStruct(struct_data) =&gt; (
+            impls::impl_struct(&amp;struct_data),
+            if struct_data.meta().from_reflect().should_auto_derive() {
+                Some(from_reflect::impl_struct(&amp;struct_data))
+            } else {
+                None
+            },
+        ),
+        ReflectDerive::TupleStruct(struct_data) =&gt; (
+            impls::impl_tuple_struct(&amp;struct_data),
+            if struct_data.meta().from_reflect().should_auto_derive() {
+                Some(from_reflect::impl_tuple_struct(&amp;struct_data))
+            } else {
+                None
+            },
+        ),
+        ReflectDerive::Enum(enum_data) =&gt; (
+            impls::impl_enum(&amp;enum_data),
+            if enum_data.meta().from_reflect().should_auto_derive() {
+                Some(from_reflect::impl_enum(&amp;enum_data))
+            } else {
+                None
+            },
+        ),
+        ReflectDerive::Opaque(meta) =&gt; (
+            impls::impl_opaque(&amp;meta),
+            if meta.from_reflect().should_auto_derive() {
+                Some(from_reflect::impl_opaque(&amp;meta))
+            } else {
+                None
+            },
+        ),
+    };
+
+    TokenStream::from(quote! {
+        const _: () = {
+            #reflect_impls
+
+            #from_reflect_impl
+
+            #assertions
+        };
+    })
+}
+
+<span class="boring">}</span></code></pre>
+<p><strong>整体来看，这个函数分为三个部分，分别的是第一个match块、第二个match块、最后的quote!部分。</strong></p>
+<p>哪怕我们现在并不知道这些<code>impls</code>下的宏究竟都做了什么，但是对整个函数的工作流程，我们大致上也能够摸索清楚了。</p>
+<p>第一个match块使用<code>ReflectDerive::from_input</code>将<code>DeriveInput</code>转换为了<code>ReflectDerive</code>类型，我们能够合理的猜测这是bevy_reflect内部使用的一种中间数据结构，用来存储一些反射数据信息。</p>
+<p><code>let assertions = impls::impl_assertions(&amp;derive_data);</code>这行代码看起来生成了一组断言，但是这些断言究竟是做什么的呢？我们目前还不得而知。</p>
+<p>第二个match块<code>match derive_data</code>，使用第一个match块生成的<code>ReflectDerive</code>，根据其中的数据类型，分别调用了<code>impls::impl_struct</code>等，并且返回了<code>reflect_impls</code>和<code>from_reflect_impl</code>，后面这两个是两个新的<code>TokenStream</code>。因此第二个match块肯定才是核心的主战场，<code>impls</code>下的这些方法是真正生成反射相关的代码的核心。</p>
+<p>最后，<code>quote!</code> 为我们把三组新的方法实现插入到了原来的代码中，即：<code>#reflect_impls</code> <code>#from_reflect_impl</code>、<code>#assertions</code>。</p>
+<p>让我们一步步来更加深入的看看吧！首先是<code>ReflectDerive</code>，这究竟是一个什么样的数据结构呢？</p>
+<h2 id="142-reflectderive"><a class="header" href="#142-reflectderive">14.2 ReflectDerive</a></h2>
+<p>点开源代码，<code>ReflectDerive</code>的组成实际上相当清楚，分别由表示<code>Struct</code>、<code>TupleStruct</code>、<code>UnitStruct</code>、<code>Enum</code>、<code>Opaque</code>的五种变体组成。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub(crate) enum ReflectDerive&lt;'a&gt; {
+    Struct(ReflectStruct&lt;'a&gt;),
+    TupleStruct(ReflectStruct&lt;'a&gt;),
+    UnitStruct(ReflectStruct&lt;'a&gt;),
+    Enum(ReflectEnum&lt;'a&gt;),
+    Opaque(ReflectMeta&lt;'a&gt;),
+}
+<span class="boring">}</span></code></pre>
+<p>前面四种还好理解，但是<code>Opaque</code>是什么呢？</p>
+<p>在第11章中我们提到过<code>Reflect</code>宏会自动实现很多的trait，这里我们再次回过头来看11章中的这些话。</p>
+<blockquote>
+<p>当你给一个 <code>struct</code> 或 <code>enum</code> 打上 <code>#[derive(Reflect)]</code> 时，它不仅会自动实现 <code>Reflect</code> 和 <code>PartialReflect</code>，还会暗中为你自动实现另外几个底层反射<code>trait</code>。</p>
+<p><code>Reflect</code>宏会根据你的类型形态，自动实现<code>Struct</code>、<code>TupleStruct</code>或 <code>Enum</code>。</p>
+</blockquote>
+<p>而这另外几个底层反射trait，这正好对应了我们在<code>ReflectDerive</code>中看到的这些<code>ReflectStruct</code>。</p>
+<p>也就是说，如果<code>match_reflect_impls</code>中的第一个match返回的是一个<code>Struct(ReflectStruct&lt;'a&gt;)</code>,那么第二个match块将会生成<code>Struct</code>这个trait的代码。</p>
+<p>如果第一个match返回的是<code>Opaque(ReflectMeta&lt;'a&gt;)</code>,那么第二个match块将放弃实现 <code>Struct</code> 、 <code>TupleStruct</code> 或 <code>Enum</code> ，而这个开关，则由<code>#[reflect(opaque)]</code>这个属性来控制。</p>
+<hr>
+<p>绕过<code>Opaque</code>这个小弯子，让我们以<code>ReflectStruct</code>和<code>ReflectEnum</code>为例子来看看这里面都有些什么吧。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub(crate) struct ReflectStruct&lt;'a&gt; {
+    /// 反射元数据
+    meta: ReflectMeta&lt;'a&gt;,
+    /// 序列化配置，还记得我们说序列化可以配置跳过某些字段吗，这些信息就在这里
+    /// 为什么这个要独立出来不放入meta呢？因为枚举不能配置这个字段
+    serialization_data: Option&lt;SerializationDataDef&gt;,
+    /// 真正的字段
+    fields: Vec&lt;StructField&lt;'a&gt;&gt;,
+}
+
+/// 这是一个统一的元数据存储结构
+pub(crate) struct ReflectMeta&lt;'a&gt; {
+    /// 为该类型注册的trait，例如#[reflect(PartialEq, Serialize, Deserialize, Default)]
+    /// 这些设置就存储在这里
+    /// 在11章中我们提到过，这是一种更方便的方式
+    /// 把rust内置的trait注册到一个反射对象上，以方便我们调用这些trait中的方法（trait反射）
+    attrs: ContainerAttributes,
+    /// 类型的路径
+    type_path: ReflectTypePath&lt;'a&gt;,
+    /// 这是一个很有意思的选项，一个可选的，可以用来替换实际类型的远程类型
+    remote_ty: Option&lt;RemoteType&lt;'a&gt;&gt;,
+    /// 在 `bevy_reflect` 中缓存的路径.
+    bevy_reflect_path: Path,
+    #[cfg(feature = "reflect_documentation")]
+    docs: crate::documentation::Documentation,
+}
+
+#[derive(Clone)]
+pub(crate) struct StructField&lt;'a&gt; {
+    /// 原始字段数据
+    pub data: &amp;'a Field,
+    /// 字段的属性
+    pub attrs: FieldAttributes,
+    /// 字段的索引
+    pub declaration_index: usize,
+    /// 反射API中看到的此字段的索引。
+    pub reflection_index: Option&lt;usize&gt;,
+    #[cfg(feature = "reflect_documentation")]
+    pub doc: crate::documentation::Documentation,
+}
+<span class="boring">}</span></code></pre>
+<p>正如我们在之前猜测的那样，这是bevy_reflect内部使用的一种中间数据结构，用来存储一些反射数据信息，并且这些信息正是我们之前在第11章中介绍的用法中需要的。</p>
+<p>至于枚举，大致上和<code>ReflectStruct</code>差不多，不过枚举不需要<code>serialization_data</code>这个字段。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub(crate) struct ReflectEnum&lt;'a&gt; {
+    meta: ReflectMeta&lt;'a&gt;,
+    variants: Vec&lt;EnumVariant&lt;'a&gt;&gt;,
+}
+pub(crate) struct EnumVariant&lt;'a&gt; {
+    /// 原始数据
+    pub data: &amp;'a Variant,
+    /// 枚举的字段
+    pub fields: EnumVariantFields&lt;'a&gt;,
+    /// 字段的属性
+    pub attrs: FieldAttributes,
+    #[cfg(feature = "reflect_documentation")]
+    pub doc: crate::documentation::Documentation,
+}
+<span class="boring">}</span></code></pre>
+<p>OK！剩下的问题只有一个了，该如何从syn的<code>DeriveInput</code>来拼凑出这样一个结构体呢？</p>
+<p>点开<code>from_input</code>的实现，让我们稍微省略一下某些过于繁琐和复杂的细节。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub fn from_input(
+    input: &amp;'a DeriveInput,
+    provenance: ReflectProvenance,
+) -&gt; Result&lt;Self, syn::Error&gt; {
+    // 这正是ReflectMeta的attrs字段
+    let mut container_attributes = ContainerAttributes::default();
+    // 对应#[type_path = "..."]，对应结构体所在的crate的名字，如果设置了则会去这个crate里查找定义
+    let mut custom_path: Option&lt;Path&gt; = None;
+    // 对应#[type_name = "..."]，如果设定则相当于给结构体在反射API里重新起一个名字
+    let mut custom_type_name: Option&lt;Ident&gt; = None;
+
+    #[cfg(feature = "reflect_documentation")]
+    let mut doc = crate::documentation::Documentation::default();
+
+    // 第一步：先收拾那些宏属性，比如#[reflect(PartialEq)]
+
+    for attribute in &amp;input.attrs {
+        match &amp;attribute.meta {
+            // 这些代码太多了就不都写在这里了，读者可以自行查看源代码
+            // 如果是#[reflect(xxxx)]这样的指令
+            // 则会被提取出来并解析存储到container_attributes中
+   			// 如果是#[type_path = "..."]和#[type_name = "..."]
+            // 则会被提取并替换掉上面两个变量
+        }
+    }
+    // 第二步：生成ReflectMeta的type_path字段
+    match (&amp;mut custom_path, custom_type_name) {
+        // 把type_name的标识符注册到type_path代表的命名空间里
+        // 顺便检查一下，不能只有type_name而没有type_path，否则bevy将不知道去哪儿查找
+    }
+    let type_path = ReflectTypePath::Internal {
+        ident: &amp;input.ident,
+        custom_path,
+        generics: &amp;input.generics,// 泛型信息
+    };
+    let meta = ReflectMeta::new(type_path, container_attributes);
+
+    /// 默认情况下derive(Reflect)传入的是ReflectImplSource::DeriveLocalType
+    // 因此这些代码不会触发
+    if provenance.source == ReflectImplSource::ImplRemoteType
+        &amp;&amp; meta.type_path_attrs().should_auto_derive()
+        &amp;&amp; !meta.type_path().has_custom_path()
+    {
+        return Err(syn::Error::new(
+            meta.type_path().span(),
+            format!("a #[{TYPE_PATH_ATTRIBUTE_NAME} = \"...\"] attribute must be specified when using {provenance}"),
+        ));
+    }
+
+    #[cfg(feature = "reflect_documentation")]
+    let meta = meta.with_docs(doc);
+
+    // 印证了我们所说的，如果有#[reflect(opaque)]，那么将会直接在此处返回
+    if meta.attrs().is_opaque() {
+        return Ok(Self::Opaque(meta));
+    }
+
+    // 又一次！这次是根据DeriveInput的data来进行分支处理
+    match &amp;input.data {
+        Data::Struct(data) =&gt; {
+            let fields = Self::collect_struct_fields(&amp;data.fields)?;
+            let serialization_data =
+                SerializationDataDef::new(&amp;fields, &amp;meta.bevy_reflect_path)?;
+            let reflect_struct = ReflectStruct {
+                meta,
+                serialization_data,
+                fields,
+            };
+
+            match data.fields {
+                Fields::Named(..) =&gt; Ok(Self::Struct(reflect_struct)),
+                Fields::Unnamed(..) =&gt; Ok(Self::TupleStruct(reflect_struct)),
+                Fields::Unit =&gt; Ok(Self::UnitStruct(reflect_struct)),
+            }
+        }
+        Data::Enum(data) =&gt; {
+            let variants = Self::collect_enum_variants(&amp;data.variants)?;
+
+            let reflect_enum = ReflectEnum { meta, variants };
+            Ok(Self::Enum(reflect_enum))
+        }
+        Data::Union(..) =&gt; Err(syn::Error::new(
+            input.span(),
+            "reflection not supported for unions",
+        )),
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>这些代码的结构仍然很清晰，先对属性进行处理生成元数据信息，然后再根据syn的结果对不同的数据类型进行不同的处理。</p>
+<p>唯一的问题是，我们从一开始就留到这里的<code>ReflectImplSource</code>到底是什么？他又有什么用呢？让我们再稍微前进一步。</p>
+<p>其定义是一个这样的类型，注释写的很明白，这个枚举的作用是标记“宏是如何被调用的”。我们在<code>derive(Reflect)</code>中看到的是<code>ReflectImplSource::DeriveLocalType</code>，这正好印证了这些注释。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>/// How the macro was invoked.
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub(crate) enum ReflectImplSource {
+    /// Using `impl_reflect!`.
+    ImplRemoteType,
+    /// Using `#[derive(...)]`.
+    DeriveLocalType,
+    /// Using `#[reflect_remote]`.
+    RemoteReflect,
+}
+<span class="boring">}</span></code></pre>
+<p>那么，前两种方法有什么区别呢？仔细看上面的代码我们就可以得出结论，使用<code>impl_reflect!</code>的时候，必须指定<code>#[type_path = "..."]</code>，多了这一项检查而已。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>impl_reflect!(
+    #[reflect(PartialEq, Serialize, Deserialize, Default)]
+    #[type_path = "bevy::prelude"]
+    struct Vec3 {
+        x: f32,
+        y: f32,
+        z: f32
+    }
+);
+<span class="boring">}</span></code></pre>
+<p>因此，当我们写这样的代码时，实际上这是在告诉bevy_reflect，**去为<code>bevy::prelude::Vec3</code>这个外部的结构体实现反射，并且这个结构体的样子是我定义的这个样。**而不再是给我定义的这个<code>Vec3</code>去实现反射。</p>
+<blockquote class="blockquote-tag blockquote-tag-note">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p>
+<p>有意思的，如果硬把<code>impl_reflect!</code>改成<code>derive(Reflect)</code>好像也可以正常工作，就源码来看，二者的区别似乎只是在于多了一个断言检查而已？</p>
+<p>这样看来<code>impl_reflect!</code>这种形式更多在于提醒读代码的人，这里的反射并非为内部的结构体定义。</p>
+</blockquote>
 
                     </main>
 
