@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-da8038d6.js";
+            window.path_to_searchindex_js = "searchindex-1b9c21d1.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-6fd14de4.js"></script>
@@ -397,7 +397,8 @@ pub(crate) struct EnumVariant&lt;'a&gt; {
     }
     // 第二步：生成ReflectMeta的type_path字段
     match (&amp;mut custom_path, custom_type_name) {
-        // 把type_name的标识符注册到type_path代表的命名空间里
+        // 把type_name拼到custom_path里，让custom_path变成完整的路径
+        // 例如my_game::components + Healt = my_game::components::Healt
         // 顺便检查一下，不能只有type_name而没有type_path，否则bevy将不知道去哪儿查找
     }
     let type_path = ReflectTypePath::Internal {
@@ -477,7 +478,8 @@ pub(crate) enum ReflectImplSource {
 <p>那么，前两种方法有什么区别呢？仔细看上面的代码我们就可以得出结论，使用<code>impl_reflect!</code>的时候，必须指定<code>#[type_path = "..."]</code>，多了这一项检查而已。</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>impl_reflect!(
+</span>use bevy::prelude::Vec3;
+impl_reflect!(
     #[reflect(PartialEq, Serialize, Deserialize, Default)]
     #[type_path = "bevy::prelude"]
     struct Vec3 {
@@ -488,11 +490,8 @@ pub(crate) enum ReflectImplSource {
 );
 <span class="boring">}</span></code></pre>
 <p>因此，当我们写这样的代码时，实际上这是在告诉bevy_reflect，**去为<code>bevy::prelude::Vec3</code>这个外部的结构体实现反射，并且这个结构体的样子是我定义的这个样。**而不再是给我定义的这个<code>Vec3</code>去实现反射。</p>
-<blockquote class="blockquote-tag blockquote-tag-note">
-<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p>
-<p>有意思的，如果硬把<code>impl_reflect!</code>改成<code>derive(Reflect)</code>好像也可以正常工作，就源码来看，二者的区别似乎只是在于多了一个断言检查而已？</p>
-<p>这样看来<code>impl_reflect!</code>这种形式更多在于提醒读代码的人，这里的反射并非为内部的结构体定义。</p>
-</blockquote>
+<p>为什么会这样？</p>
+<p>因为<code>impl_reflect!</code>是一个函数式宏，他会吃掉<code>struct Vec3</code>的定义，但是<code>match_reflect_impls</code>里并没有重新把这个定义输出回去。当编译器重新找定义时，就会去找<code>bevy::prelude::Vec3</code>了。</p>
 
                     </main>
 
